@@ -29,6 +29,8 @@ public class Config : IBasePluginConfig
     public List<int> MaxroundsPresets { get; set; } = [0, 12, 16, 24, 30, 50];
     public List<int> StartmoneyPresets { get; set; } = [0, 800, 1600, 5000, 10000, 16000];
     public List<float> AiracceleratePresets { get; set; } = [12f, 50f, 100f, 150f, 500f, 1000f];
+    public List<int> GravityPresets { get; set; } = [100, 200, 400, 600, 800, 1000];
+    public List<int> TimelimitPresets { get; set; } = [0, 15, 20, 30, 45, 60];
 
     // Bot management commands (empty list disables command & menu entry)
     public List<string> BotFillCommands { get; set; } = ["css_botfill", "css_fillbots"];
@@ -38,6 +40,9 @@ public class Config : IBasePluginConfig
     public List<string> BotKillCommands { get; set; } = ["css_botkill", "css_killbot", "css_killbots"];
     public List<string> BotJoinAfterPlayerCommands { get; set; } = ["css_botjoinafterplayer", "css_bjap"];
     public List<string> BotDifficultyCommands { get; set; } = ["css_botdifficulty", "css_botdiff"];
+    public List<string> BotStopCommands { get; set; } = ["css_botstop", "css_botfreeze"];
+    public List<string> BotChatterCommands { get; set; } = ["css_botchatter", "css_botradio"];
+    public List<string> BotWeaponsCommands { get; set; } = ["css_botweapons", "css_botweapon"];
 
     // Server management commands (empty list disables command & menu entry)
     public List<string> RestartGameCommands { get; set; } = ["css_advrestart", "css_restartround"];
@@ -49,4 +54,15 @@ public class Config : IBasePluginConfig
     public List<string> MaxroundsCommands { get; set; } = ["css_maxrounds", "css_mr"];
     public List<string> StartmoneyCommands { get; set; } = ["css_startmoney", "css_sm"];
     public List<string> AiraccelerateCommands { get; set; } = ["css_airaccelerate", "css_aa"];
+    public List<string> FriendlyFireCommands { get; set; } = ["css_friendlyfire", "css_ff"];
+    public List<string> AlltalkCommands { get; set; } = ["css_alltalk", "css_at"];
+    public List<string> WarmupCommands { get; set; } = ["css_warmup", "css_endwarmup"];
+    public List<string> MatchPauseCommands { get; set; } = ["css_matchpause", "css_pause", "css_unpause"];
+    public List<string> GravityCommands { get; set; } = ["css_svgravity", "css_servergravity", "css_grav"];
+    public List<string> BunnyhopCommands { get; set; } = ["css_bhop", "css_autobhop", "css_bunnyhop"];
+    public List<string> BuyAnywhereCommands { get; set; } = ["css_buyanywhere", "css_ba"];
+    public List<string> TimelimitCommands { get; set; } = ["css_timelimit", "css_tl"];
+    public List<string> InfiniteAmmoCommands { get; set; } = ["css_infiniteammo", "css_ammo"];
+    public List<string> RespawnOnDeathCommands { get; set; } = ["css_respawnondeath", "css_autorespawn", "css_rod"];
+    public List<string> CheatsCommands { get; set; } = ["css_cheats", "css_svcheats"];
 }

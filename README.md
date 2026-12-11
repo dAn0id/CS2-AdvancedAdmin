@@ -17,8 +17,8 @@
 
 ## ✨ Key Features — Why "Advanced"?
 
-- ⚙️ **Live Server Configuration:** Adjust gameplay CVars on the fly without editing configs or restarting the server — `mp_restartgame`, `mp_freezetime`, `mp_buytime`, `mp_limitteams`, `mp_autoteambalance`, `mp_roundtime` (auto-synced with `_defuse` & `_hostage`), `mp_maxrounds`, `mp_startmoney` (auto-raising `mp_maxmoney`), and `sv_airaccelerate`.
-- 🤖 **Full Bot Management:** Fill the server up to a target total player count (`bot_quota_mode fill`), deactivate bots in one click (resetting `bot_quota_mode normal`, `bot_quota 0`, and kicking all bots), add random or team-based (`CT`/`T`) bots, kick random/named/all bots, kill all or individual bots, toggle `bot_join_after_player`, and adjust `bot_difficulty`.
+- ⚙️ **Live Server Configuration:** Adjust gameplay CVars on the fly without editing configs or restarting the server — `mp_restartgame`, Warmup & Match Pause, `mp_friendlyfire`, Alltalk, `mp_freezetime`, `mp_buytime`, `mp_buy_anywhere`, `mp_limitteams`, `mp_autoteambalance`, `mp_roundtime` (auto-synced with `_defuse` & `_hostage`), `mp_maxrounds`, `mp_timelimit`, `mp_startmoney` (auto-raising `mp_maxmoney`), `sv_infinite_ammo`, Respawn on Death, `sv_gravity`, `sv_airaccelerate`, Auto-Bunnyhop, and `sv_cheats`.
+- 🤖 **Full Bot Management:** Fill the server up to a target total player count (`bot_quota_mode fill`), deactivate bots in one click (resetting `bot_quota_mode normal`, `bot_quota 0`, and kicking all bots), add random or team-based (`CT`/`T`) bots, kick random/named/all bots, kill all or individual bots, toggle `bot_join_after_player` & `bot_stop` (freeze), adjust `bot_difficulty` & `bot_chatter`, and set bot weapon restrictions (`all`, `knives`, `pistols`, `snipers`).
 - 🎛️ **Menu + Chat & Console Control:** Every action is available both through the in-game `!admin` menu (showing live CVar values and active presets) and via `!` / `/` chat or `css_` console commands.
 - 🧩 **Drop-in Modular Architecture:** Extends `CS2-SimpleAdmin` via the official API without modifying core files — keeping upstream updates clean and conflict-free.
 - 🌍 **Per-Player Localization & Full Customization:** Automatic English/German localization based on each player's `css_lang`, plus fully configurable permissions (default `@css/root`), command aliases, and menu presets.
@@ -110,7 +110,7 @@ Key options:
 - **`BotFillTargetCount`**: Default total player count for `!botfill` (default: `10`).
 - **`SyncRoundtimeModeCvars`**: When enabled (`true`), `!roundtime` updates `mp_roundtime`, `mp_roundtime_defuse`, and `mp_roundtime_hostage` together.
 - **`AutoRaiseMaxMoney`**: When enabled (`true`), automatically raises `mp_maxmoney` if `mp_startmoney` exceeds the current max.
-- **`*Presets`**: Configurable menu presets for all `!admin` submenus (`BotFillPresets`, `BotDifficultyPresets`, `RestartGamePresets`, `FreezetimePresets`, `BuytimePresets`, `LimitteamsPresets`, `RoundtimePresets`, `MaxroundsPresets`, `StartmoneyPresets`, `AiracceleratePresets`).
+- **`*Presets`**: Configurable menu presets for all `!admin` submenus (`BotFillPresets`, `BotDifficultyPresets`, `RestartGamePresets`, `FreezetimePresets`, `BuytimePresets`, `LimitteamsPresets`, `RoundtimePresets`, `MaxroundsPresets`, `TimelimitPresets`, `StartmoneyPresets`, `GravityPresets`, `AiracceleratePresets`).
 - **`*Commands`**: Customize command aliases freely. Setting a list to `[]` disables that command and hides its menu entry.
 
 ---
@@ -127,19 +127,33 @@ Key options:
 | **Kill Bots** | `!botkill [all\|ct\|t\|<name>]`, `!killbot`, `!killbots` | Kills all alive bots, a specific team, or an individual bot |
 | **Bot Join After Player** | `!botjoinafterplayer [on\|off\|1\|0]`, `!bjap` | Toggles or sets `bot_join_after_player` |
 | **Bot Difficulty** | `!botdifficulty [0-5\|easy\|normal\|hard\|expert]`, `!botdiff` | Gets or sets `bot_difficulty` (`0` = Easy up to `3` = Expert) |
+| **Bot Stop (Freeze)** | `!botstop [on\|off\|1\|0]`, `!botfreeze` | Toggles or sets `bot_stop` (freezes/unfreezes bots) |
+| **Bot Chatter** | `!botchatter [off\|minimal\|radio\|normal]`, `!botradio` | Gets or sets `bot_chatter` |
+| **Bot Weapons** | `!botweapons <all\|knives\|pistols\|snipers>`, `!botweapon` | Sets bot weapon restriction (`bot_all_weapons`, `bot_knives_only`, `bot_pistols_only`, `bot_snipers_only`) |
 
 ### Advanced Server (`!admin` → **Advanced Server**)
 | Feature | Commands | CVar / Behavior |
 | :--- | :--- | :--- |
 | **Restart Game** | `!advrestart [seconds]`, `!restartround` | `mp_restartgame <seconds>` (default: `2s`, menu presets: `1, 2, 3, 5, 10`) |
+| **Warmup** | `!warmup [start\|end\|pause\|unpause\|<sec>]`, `!endwarmup` | Controls warmup (`mp_warmup_start`, `mp_warmup_end`, `mp_warmup_pausetimer`, `mp_warmuptime`) |
+| **Match Pause** | `!pause`, `!unpause`, `!matchpause [pause\|unpause]` | Executes `mp_pause_match` / `mp_unpause_match` |
+| **Friendly Fire** | `!friendlyfire [on\|off\|1\|0]`, `!ff` | Toggles or sets `mp_friendlyfire` |
+| **Alltalk** | `!alltalk [on\|off\|1\|0]`, `!at` | Toggles or sets `sv_alltalk`, `sv_full_alltalk`, `sv_talk_enemy_living`, `sv_talk_enemy_dead` |
 | **Freezetime** | `!freezetime [seconds]`, `!ft` | Gets or sets `mp_freezetime` |
 | **Buytime** | `!buytime [seconds]`, `!bt` | Gets or sets `mp_buytime` |
+| **Buy Anywhere** | `!buyanywhere [0-3\|off\|all\|t\|ct]`, `!ba` | Gets or sets `mp_buy_anywhere` |
 | **Limit Teams** | `!limitteams [value]`, `!lt` | Gets or sets `mp_limitteams` (`0` = unlimited) |
 | **Auto Team Balance** | `!autoteambalance [on\|off\|1\|0]`, `!atb` | Toggles or sets `mp_autoteambalance` |
 | **Roundtime** | `!roundtime [minutes]`, `!rt` | Gets or sets `mp_roundtime` (+ `_defuse` & `_hostage`) |
 | **Max Rounds** | `!maxrounds [rounds]`, `!mr` | Gets or sets `mp_maxrounds` (`0` = unlimited) |
+| **Time Limit** | `!timelimit [minutes]`, `!tl` | Gets or sets `mp_timelimit` (`0` = unlimited) |
 | **Start Money** | `!startmoney [amount]`, `!sm` | Gets or sets `mp_startmoney` |
+| **Infinite Ammo** | `!infiniteammo [0-2\|off\|clip\|reserve]`, `!ammo` | Gets or sets `sv_infinite_ammo` |
+| **Respawn on Death** | `!respawnondeath [on\|off\|1\|0]`, `!autorespawn`, `!rod` | Toggles or sets `mp_respawn_on_death_ct` & `mp_respawn_on_death_t` |
+| **Gravity** | `!svgravity [1-10000]`, `!servergravity`, `!grav` | Gets or sets server-wide `sv_gravity` |
 | **Air Accelerate** | `!airaccelerate [value]`, `!aa` | Gets or sets `sv_airaccelerate` |
+| **Auto-Bunnyhop** | `!bhop [on\|off\|1\|0]`, `!autobhop`, `!bunnyhop` | Toggles or sets `sv_enablebunnyhopping` & `sv_autobunnyhopping` |
+| **Cheats** | `!cheats [on\|off\|1\|0]`, `!svcheats` | Toggles or sets `sv_cheats` |
 
 *(All commands work in chat with `!` or `/`, and in client/server console with the `css_` prefix. Menus and activity messages are localized per player in English and German via `css_lang`.)*
 

@@ -65,17 +65,31 @@ Copy the contents of `Modules/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_S
 - **Kill Bots** (`!botkill [all|ct|t|<name>]` / `!killbot`, `!killbots`): Kills all alive bots, all alive bots on CT/T, or a specific bot.
 - **Bot Join After Player** (`!botjoinafterplayer [on|off|1|0]` / `!bjap`): Toggles or sets `bot_join_after_player`.
 - **Bot Difficulty** (`!botdifficulty [0-5|easy|normal|hard|expert]` / `!botdiff`): Gets or sets `bot_difficulty` (`0` = Easy, `1` = Normal, `2` = Hard, `3` = Expert).
+- **Bot Stop (Freeze)** (`!botstop [on|off|1|0]` / `!botfreeze`): Toggles or sets `bot_stop` to freeze/unfreeze bots.
+- **Bot Chatter** (`!botchatter [off|minimal|radio|normal]` / `!botradio`): Gets or sets `bot_chatter`.
+- **Bot Weapons** (`!botweapons <all|knives|pistols|snipers>` / `!botweapon`): Restricts bots to all weapons, knives, pistols, or snipers.
 
 ### Advanced Server (`!admin` → Advanced Server)
 - **Restart Game** (`!advrestart [seconds]` / `!restartround [seconds]`): Executes `mp_restartgame <seconds>` (avoids conflicting with core `!rr`).
+- **Warmup** (`!warmup [start|end|pause|unpause|<seconds>]` / `!endwarmup`): Starts, ends, or pauses/resumes the warmup timer.
+- **Match Pause** (`!pause` / `!unpause` / `!matchpause [pause|unpause]`): Executes `mp_pause_match` / `mp_unpause_match`.
+- **Friendly Fire** (`!friendlyfire [on|off|1|0]` / `!ff`): Toggles or sets `mp_friendlyfire`.
+- **Alltalk** (`!alltalk [on|off|1|0]` / `!at`): Toggles or sets full alltalk (`sv_alltalk`, `sv_full_alltalk`, `sv_talk_enemy_living`, `sv_talk_enemy_dead`).
 - **Freezetime** (`!freezetime [seconds]` / `!ft`): Gets or sets `mp_freezetime`.
 - **Buytime** (`!buytime [seconds]` / `!bt`): Gets or sets `mp_buytime`.
+- **Buy Anywhere** (`!buyanywhere [0-3|off|all|t|ct]` / `!ba`): Gets or sets `mp_buy_anywhere`.
 - **Limit Teams** (`!limitteams [value]` / `!lt`): Gets or sets `mp_limitteams` (`0` = unlimited).
 - **Auto Team Balance** (`!autoteambalance [on|off|1|0]` / `!atb`): Toggles or sets `mp_autoteambalance`.
 - **Roundtime** (`!roundtime [minutes]` / `!rt`): Gets or sets `mp_roundtime` (and syncs `mp_roundtime_defuse` & `mp_roundtime_hostage` when `SyncRoundtimeModeCvars` is enabled).
 - **Max Rounds** (`!maxrounds [rounds]` / `!mr`): Gets or sets `mp_maxrounds`.
+- **Time Limit** (`!timelimit [minutes]` / `!tl`): Gets or sets `mp_timelimit` (`0` = unlimited).
 - **Start Money** (`!startmoney [amount]` / `!sm`): Gets or sets `mp_startmoney` (auto-raises `mp_maxmoney` when `AutoRaiseMaxMoney` is enabled).
+- **Infinite Ammo** (`!infiniteammo [0-2|off|clip|reserve]` / `!ammo`): Gets or sets `sv_infinite_ammo`.
+- **Respawn on Death** (`!respawnondeath [on|off|1|0]` / `!autorespawn`, `!rod`): Toggles or sets `mp_respawn_on_death_ct` & `mp_respawn_on_death_t` (avoids conflicting with FunCommands `!respawn`).
+- **Gravity** (`!svgravity [1-10000]` / `!servergravity`, `!grav`): Gets or sets server-wide `sv_gravity` (avoids conflicting with FunCommands `!gravity`).
 - **Air Accelerate** (`!airaccelerate [value]` / `!aa`): Gets or sets `sv_airaccelerate`.
+- **Auto-Bunnyhop** (`!bhop [on|off|1|0]` / `!autobhop`, `!bunnyhop`): Toggles or sets `sv_enablebunnyhopping` & `sv_autobunnyhopping`.
+- **Cheats** (`!cheats [on|off|1|0]` / `!svcheats`): Toggles or sets `sv_cheats`.
 
 ---
 

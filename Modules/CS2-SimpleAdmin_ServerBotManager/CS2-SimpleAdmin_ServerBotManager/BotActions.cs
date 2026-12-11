@@ -317,4 +317,131 @@ public partial class CS2_SimpleAdmin_ServerBotManager
         ReplyLocalized(caller, command, "sbm_bot_name_not_found", query);
         return null;
     }
+
+    /// <summary>
+    /// Sets bot_stop to 1 (frozen) or 0 (normal).
+    /// </summary>
+    private void SetBotStop(CCSPlayerController? caller, bool enabled)
+    {
+        var intVal = enabled ? 1 : 0;
+        Server.ExecuteCommand($"bot_stop {intVal}");
+
+        var messageKey = enabled ? "sbm_admin_bot_stop_on" : "sbm_admin_bot_stop_off";
+        ShowActivityAndLog(caller, messageKey, $"css_botstop {intVal}");
+    }
+
+    /// <summary>
+    /// Toggles bot_stop between 0 and 1.
+    /// </summary>
+    private void ToggleBotStop(CCSPlayerController? caller)
+    {
+        var current = GetConVarBool("bot_stop", false);
+        SetBotStop(caller, !current);
+    }
+
+    /// <summary>
+    /// Sets bot_chatter (off, minimal, radio, normal).
+    /// </summary>
+    private void SetBotChatter(CCSPlayerController? caller, string mode)
+    {
+        Server.ExecuteCommand($"bot_chatter {mode}");
+        ShowActivityAndLog(caller, "sbm_admin_bot_chatter", $"css_botchatter {mode}", mode);
+    }
+
+    private static bool TryNormalizeBotChatter(string input, out string mode)
+    {
+        switch (input.Trim().ToLowerInvariant())
+        {
+            case "off":
+            case "0":
+            case "aus":
+                mode = "off";
+                return true;
+            case "minimal":
+            case "min":
+                mode = "minimal";
+                return true;
+            case "radio":
+                mode = "radio";
+                return true;
+            case "normal":
+            case "on":
+            case "1":
+                mode = "normal";
+                return true;
+            default:
+                mode = "";
+                return false;
+        }
+    }
+
+    private string GetBotChatterLabel(CCSPlayerController? player, string mode)
+    {
+        return mode.ToLowerInvariant() switch
+        {
+            "off" => TranslateForPlayer(player, "sbm_bot_chatter_off"),
+            "minimal" => TranslateForPlayer(player, "sbm_bot_chatter_minimal"),
+            "radio" => TranslateForPlayer(player, "sbm_bot_chatter_radio"),
+            "normal" => TranslateForPlayer(player, "sbm_bot_chatter_normal"),
+            _ => mode
+        };
+    }
+
+    /// <summary>
+    /// Sets bot weapon restriction (all, knives, pistols, snipers).
+    /// </summary>
+    private void SetBotWeapons(CCSPlayerController? caller, string mode)
+    {
+        var (serverCommand, messageKey) = mode switch
+        {
+            "knives" => ("bot_knives_only", "sbm_admin_bot_weapons_knives"),
+            "pistols" => ("bot_pistols_only", "sbm_admin_bot_weapons_pistols"),
+            "snipers" => ("bot_snipers_only", "sbm_admin_bot_weapons_snipers"),
+            _ => ("bot_all_weapons", "sbm_admin_bot_weapons_all")
+        };
+
+        _currentBotWeaponMode = mode;
+        Server.ExecuteCommand(serverCommand);
+        ShowActivityAndLog(caller, messageKey, $"css_botweapons {mode}");
+    }
+
+    private static bool TryNormalizeBotWeapons(string input, out string mode)
+    {
+        switch (input.Trim().ToLowerInvariant())
+        {
+            case "all":
+            case "any":
+            case "alle":
+                mode = "all";
+                return true;
+            case "knives":
+            case "knife":
+            case "messer":
+                mode = "knives";
+                return true;
+            case "pistols":
+            case "pistol":
+            case "pistolen":
+                mode = "pistols";
+                return true;
+            case "snipers":
+            case "sniper":
+                mode = "snipers";
+                return true;
+            default:
+                mode = "";
+                return false;
+        }
+    }
+
+    private string GetBotWeaponsLabel(CCSPlayerController? player, string mode)
+    {
+        return mode.ToLowerInvariant() switch
+        {
+            "knives" => TranslateForPlayer(player, "sbm_bot_weapons_knives"),
+            "pistols" => TranslateForPlayer(player, "sbm_bot_weapons_pistols"),
+            "snipers" => TranslateForPlayer(player, "sbm_bot_weapons_snipers"),
+            _ => TranslateForPlayer(player, "sbm_bot_weapons_all")
+        };
+    }
 }

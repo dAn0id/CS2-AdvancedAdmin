@@ -231,6 +231,93 @@ public partial class CS2_SimpleAdmin_ServerBotManager
         return menu;
     }
 
+    private object CreateToggleMenu(
+        CCSPlayerController admin,
+        string categoryId,
+        string titleKey,
+        bool currentlyEnabled,
+        Action<CCSPlayerController> toggleAction,
+        Action<CCSPlayerController, bool> setAction,
+        Func<CCSPlayerController, object> refreshFactory)
+    {
+        var stateLabel = TranslateForPlayer(admin, currentlyEnabled ? "sbm_state_on" : "sbm_state_off");
+        var title = $"{TranslateForPlayer(admin, titleKey)} [{stateLabel}]";
+        var menu = _sharedApi!.CreateMenuWithBack(title, categoryId, admin);
+
+        _sharedApi.AddMenuOption(menu, TranslateForPlayer(admin, "sbm_menu_toggle"), player =>
+        {
+            toggleAction(player);
+            ReopenMenuDelayed(player, refreshFactory, 0.1f);
+        });
+
+        _sharedApi.AddMenuOption(menu, $"{TranslateForPlayer(admin, "sbm_state_on")} (1){(currentlyEnabled ? " *" : "")}", player =>
+        {
+            setAction(player, true);
+            ReopenMenuDelayed(player, refreshFactory, 0.1f);
+        });
+
+        _sharedApi.AddMenuOption(menu, $"{TranslateForPlayer(admin, "sbm_state_off")} (0){(!currentlyEnabled ? " *" : "")}", player =>
+        {
+            setAction(player, false);
+            ReopenMenuDelayed(player, refreshFactory, 0.1f);
+        });
+
+        return menu;
+    }
+
+    private object CreateBotStopMenu(CCSPlayerController admin, MenuContext context)
+    {
+        return CreateToggleMenu(
+            admin,
+            BotCategoryId,
+            "sbm_menu_bot_stop",
+            GetConVarBool("bot_stop", false),
+            ToggleBotStop,
+            SetBotStop,
+            p => CreateBotStopMenu(p, context));
+    }
+
+    private object CreateBotChatterMenu(CCSPlayerController admin, MenuContext context)
+    {
+        var current = GetConVarString("bot_chatter", "normal").ToLowerInvariant();
+        var title = $"{TranslateForPlayer(admin, "sbm_menu_bot_chatter")} [{GetBotChatterLabel(admin, current)}]";
+        var menu = _sharedApi!.CreateMenuWithBack(title, BotCategoryId, admin);
+
+        string[] modes = ["off", "minimal", "radio", "normal"];
+        foreach (var mode in modes)
+        {
+            var capturedMode = mode;
+            var label = $"{GetBotChatterLabel(admin, capturedMode)}{(capturedMode == current ? " *" : "")}";
+            _sharedApi.AddMenuOption(menu, label, player =>
+            {
+                SetBotChatter(player, capturedMode);
+                ReopenMenuDelayed(player, p => CreateBotChatterMenu(p, context), 0.1f);
+            });
+        }
+
+        return menu;
+    }
+
+    private object CreateBotWeaponsMenu(CCSPlayerController admin, MenuContext context)
+    {
+        var title = $"{TranslateForPlayer(admin, "sbm_menu_bot_weapons")} [{GetBotWeaponsLabel(admin, _currentBotWeaponMode)}]";
+        var menu = _sharedApi!.CreateMenuWithBack(title, BotCategoryId, admin);
+
+        string[] modes = ["all", "knives", "pistols", "snipers"];
+        foreach (var mode in modes)
+        {
+            var capturedMode = mode;
+            var label = $"{GetBotWeaponsLabel(admin, capturedMode)}{(capturedMode == _currentBotWeaponMode ? " *" : "")}";
+            _sharedApi.AddMenuOption(menu, label, player =>
+            {
+                SetBotWeapons(player, capturedMode);
+                ReopenMenuDelayed(player, p => CreateBotWeaponsMenu(p, context), 0.1f);
+            });
+        }
+
+        return menu;
+    }
+
     // =================================
     // SERVER MANAGEMENT MENUS
     // =================================
@@ -430,5 +517,198 @@ public partial class CS2_SimpleAdmin_ServerBotManager
         }
 
         return menu;
+    }
+
+    private object CreateFriendlyFireMenu(CCSPlayerController admin, MenuContext context)
+    {
+        return CreateToggleMenu(
+            admin,
+            ServerCategoryId,
+            "sbm_menu_friendlyfire",
+            GetConVarBool("mp_friendlyfire", false),
+            ToggleFriendlyFire,
+            SetFriendlyFire,
+            p => CreateFriendlyFireMenu(p, context));
+    }
+
+    private object CreateAlltalkMenu(CCSPlayerController admin, MenuContext context)
+    {
+        return CreateToggleMenu(
+            admin,
+            ServerCategoryId,
+            "sbm_menu_alltalk",
+            IsAlltalkEnabled(),
+            ToggleAlltalk,
+            SetAlltalk,
+            p => CreateAlltalkMenu(p, context));
+    }
+
+    private object CreateWarmupMenu(CCSPlayerController admin, MenuContext context)
+    {
+        var paused = GetConVarBool("mp_warmup_pausetimer", false);
+        var pauseState = TranslateForPlayer(admin, paused ? "sbm_state_on" : "sbm_state_off");
+        var title = TranslateForPlayer(admin, "sbm_menu_warmup");
+        var menu = _sharedApi!.CreateMenuWithBack(title, ServerCategoryId, admin);
+
+        _sharedApi.AddMenuOption(menu, TranslateForPlayer(admin, "sbm_menu_warmup_end"), player =>
+        {
+            EndWarmup(player);
+            ReopenMenuDelayed(player, p => CreateWarmupMenu(p, context), 0.1f);
+        });
+
+        _sharedApi.AddMenuOption(menu, TranslateForPlayer(admin, "sbm_menu_warmup_start"), player =>
+        {
+            StartWarmup(player);
+            ReopenMenuDelayed(player, p => CreateWarmupMenu(p, context), 0.1f);
+        });
+
+        _sharedApi.AddMenuOption(menu, $"{TranslateForPlayer(admin, "sbm_menu_warmup_pause")} [{pauseState}]", player =>
+        {
+            ToggleWarmupPause(player);
+            ReopenMenuDelayed(player, p => CreateWarmupMenu(p, context), 0.1f);
+        });
+
+        return menu;
+    }
+
+    private object CreateMatchPauseMenu(CCSPlayerController admin, MenuContext context)
+    {
+        var title = TranslateForPlayer(admin, "sbm_menu_matchpause");
+        var menu = _sharedApi!.CreateMenuWithBack(title, ServerCategoryId, admin);
+
+        _sharedApi.AddMenuOption(menu, TranslateForPlayer(admin, "sbm_menu_match_pause"), player =>
+        {
+            PauseMatch(player);
+            ReopenMenuDelayed(player, p => CreateMatchPauseMenu(p, context), 0.1f);
+        });
+
+        _sharedApi.AddMenuOption(menu, TranslateForPlayer(admin, "sbm_menu_match_unpause"), player =>
+        {
+            UnpauseMatch(player);
+            ReopenMenuDelayed(player, p => CreateMatchPauseMenu(p, context), 0.1f);
+        });
+
+        return menu;
+    }
+
+    private object CreateGravityMenu(CCSPlayerController admin, MenuContext context)
+    {
+        var current = GetConVarInt("sv_gravity", 800);
+        var title = $"{TranslateForPlayer(admin, "sbm_menu_gravity")} [{current}]";
+        var menu = _sharedApi!.CreateMenuWithBack(title, ServerCategoryId, admin);
+
+        foreach (var gravity in Config.GravityPresets)
+        {
+            var capturedGravity = gravity;
+            var label = $"{capturedGravity}{(capturedGravity == current ? " *" : "")}";
+            _sharedApi.AddMenuOption(menu, label, player =>
+            {
+                SetGravity(player, capturedGravity);
+                ReopenMenuDelayed(player, p => CreateGravityMenu(p, context), 0.1f);
+            });
+        }
+
+        return menu;
+    }
+
+    private object CreateBunnyhopMenu(CCSPlayerController admin, MenuContext context)
+    {
+        return CreateToggleMenu(
+            admin,
+            ServerCategoryId,
+            "sbm_menu_bunnyhop",
+            IsBunnyhopEnabled(),
+            ToggleBunnyhop,
+            SetBunnyhop,
+            p => CreateBunnyhopMenu(p, context));
+    }
+
+    private object CreateBuyAnywhereMenu(CCSPlayerController admin, MenuContext context)
+    {
+        var current = GetConVarInt("mp_buy_anywhere");
+        var title = $"{TranslateForPlayer(admin, "sbm_menu_buyanywhere")} [{GetBuyAnywhereLabel(admin, current)}]";
+        var menu = _sharedApi!.CreateMenuWithBack(title, ServerCategoryId, admin);
+
+        for (var mode = 0; mode <= 3; mode++)
+        {
+            var capturedMode = mode;
+            var label = $"{capturedMode} - {GetBuyAnywhereLabel(admin, capturedMode)}{(capturedMode == current ? " *" : "")}";
+            _sharedApi.AddMenuOption(menu, label, player =>
+            {
+                SetBuyAnywhere(player, capturedMode);
+                ReopenMenuDelayed(player, p => CreateBuyAnywhereMenu(p, context), 0.1f);
+            });
+        }
+
+        return menu;
+    }
+
+    private object CreateTimelimitMenu(CCSPlayerController admin, MenuContext context)
+    {
+        var current = GetConVarInt("mp_timelimit");
+        var currentText = current == 0 ? TranslateForPlayer(admin, "sbm_unlimited") : $"{current}m";
+        var title = $"{TranslateForPlayer(admin, "sbm_menu_timelimit")} [{currentText}]";
+        var menu = _sharedApi!.CreateMenuWithBack(title, ServerCategoryId, admin);
+
+        foreach (var minutes in Config.TimelimitPresets)
+        {
+            var capturedMinutes = minutes;
+            var baseLabel = capturedMinutes == 0
+                ? $"0 ({TranslateForPlayer(admin, "sbm_unlimited")})"
+                : $"{capturedMinutes} min";
+            var label = $"{baseLabel}{(capturedMinutes == current ? " *" : "")}";
+
+            _sharedApi.AddMenuOption(menu, label, player =>
+            {
+                SetTimelimit(player, capturedMinutes);
+                ReopenMenuDelayed(player, p => CreateTimelimitMenu(p, context), 0.1f);
+            });
+        }
+
+        return menu;
+    }
+
+    private object CreateInfiniteAmmoMenu(CCSPlayerController admin, MenuContext context)
+    {
+        var current = GetConVarInt("sv_infinite_ammo");
+        var title = $"{TranslateForPlayer(admin, "sbm_menu_infiniteammo")} [{GetInfiniteAmmoLabel(admin, current)}]";
+        var menu = _sharedApi!.CreateMenuWithBack(title, ServerCategoryId, admin);
+
+        for (var mode = 0; mode <= 2; mode++)
+        {
+            var capturedMode = mode;
+            var label = $"{capturedMode} - {GetInfiniteAmmoLabel(admin, capturedMode)}{(capturedMode == current ? " *" : "")}";
+            _sharedApi.AddMenuOption(menu, label, player =>
+            {
+                SetInfiniteAmmo(player, capturedMode);
+                ReopenMenuDelayed(player, p => CreateInfiniteAmmoMenu(p, context), 0.1f);
+            });
+        }
+
+        return menu;
+    }
+
+    private object CreateRespawnOnDeathMenu(CCSPlayerController admin, MenuContext context)
+    {
+        return CreateToggleMenu(
+            admin,
+            ServerCategoryId,
+            "sbm_menu_respawnondeath",
+            IsRespawnOnDeathEnabled(),
+            ToggleRespawnOnDeath,
+            SetRespawnOnDeath,
+            p => CreateRespawnOnDeathMenu(p, context));
+    }
+
+    private object CreateCheatsMenu(CCSPlayerController admin, MenuContext context)
+    {
+        return CreateToggleMenu(
+            admin,
+            ServerCategoryId,
+            "sbm_menu_cheats",
+            GetConVarBool("sv_cheats", false),
+            ToggleCheats,
+            SetCheats,
+            p => CreateCheatsMenu(p, context));
     }
 }

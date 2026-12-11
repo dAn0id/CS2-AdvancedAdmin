@@ -227,6 +227,67 @@ public partial class CS2_SimpleAdmin_ServerBotManager
         SetBotDifficulty(caller, difficulty);
     }
 
+    private void OnBotStopCommand(CCSPlayerController? caller, CommandInfo command)
+    {
+        if (!HasPermission(caller, command, PrimaryOrDefault(Config.BotStopCommands, "css_botstop"), Config.BotPermission))
+            return;
+
+        if (command.ArgCount <= 1)
+        {
+            ToggleBotStop(caller);
+            return;
+        }
+
+        if (!TryParseBoolArg(command.GetArg(1), out var enabled))
+        {
+            ReplyLocalized(caller, command, "sbm_usage_toggle", command.GetArg(0));
+            return;
+        }
+
+        SetBotStop(caller, enabled);
+    }
+
+    private void OnBotChatterCommand(CCSPlayerController? caller, CommandInfo command)
+    {
+        if (!HasPermission(caller, command, PrimaryOrDefault(Config.BotChatterCommands, "css_botchatter"), Config.BotPermission))
+            return;
+
+        if (command.ArgCount <= 1)
+        {
+            var current = GetConVarString("bot_chatter", "normal");
+            ReplyLocalized(caller, command, "sbm_current_cvar", "bot_chatter", current);
+            return;
+        }
+
+        if (!TryNormalizeBotChatter(command.GetArg(1), out var mode))
+        {
+            ReplyLocalized(caller, command, "sbm_usage_bot_chatter", command.GetArg(0));
+            return;
+        }
+
+        SetBotChatter(caller, mode);
+    }
+
+    private void OnBotWeaponsCommand(CCSPlayerController? caller, CommandInfo command)
+    {
+        if (!HasPermission(caller, command, PrimaryOrDefault(Config.BotWeaponsCommands, "css_botweapons"), Config.BotPermission))
+            return;
+
+        if (command.ArgCount <= 1)
+        {
+            ReplyLocalized(caller, command, "sbm_usage_bot_weapons", command.GetArg(0));
+            return;
+        }
+
+        if (!TryNormalizeBotWeapons(command.GetArg(1), out var mode))
+        {
+            ReplyLocalized(caller, command, "sbm_usage_bot_weapons", command.GetArg(0));
+            return;
+        }
+
+        SetBotWeapons(caller, mode);
+    }
+
     // =================================
     // SERVER MANAGEMENT COMMANDS
     // =================================
@@ -416,5 +477,284 @@ public partial class CS2_SimpleAdmin_ServerBotManager
         }
 
         SetAiraccelerate(caller, value);
+    }
+
+    private void OnFriendlyFireCommand(CCSPlayerController? caller, CommandInfo command)
+    {
+        if (!HasPermission(caller, command, PrimaryOrDefault(Config.FriendlyFireCommands, "css_friendlyfire"), Config.ServerPermission))
+            return;
+
+        if (command.ArgCount <= 1)
+        {
+            ToggleFriendlyFire(caller);
+            return;
+        }
+
+        if (!TryParseBoolArg(command.GetArg(1), out var enabled))
+        {
+            ReplyLocalized(caller, command, "sbm_usage_toggle", command.GetArg(0));
+            return;
+        }
+
+        SetFriendlyFire(caller, enabled);
+    }
+
+    private void OnAlltalkCommand(CCSPlayerController? caller, CommandInfo command)
+    {
+        if (!HasPermission(caller, command, PrimaryOrDefault(Config.AlltalkCommands, "css_alltalk"), Config.ServerPermission))
+            return;
+
+        if (command.ArgCount <= 1)
+        {
+            ToggleAlltalk(caller);
+            return;
+        }
+
+        if (!TryParseBoolArg(command.GetArg(1), out var enabled))
+        {
+            ReplyLocalized(caller, command, "sbm_usage_toggle", command.GetArg(0));
+            return;
+        }
+
+        SetAlltalk(caller, enabled);
+    }
+
+    private void OnWarmupCommand(CCSPlayerController? caller, CommandInfo command)
+    {
+        if (!HasPermission(caller, command, PrimaryOrDefault(Config.WarmupCommands, "css_warmup"), Config.ServerPermission))
+            return;
+
+        var invoked = command.GetArg(0).Trim().ToLowerInvariant();
+        if (command.ArgCount <= 1)
+        {
+            if (invoked.Contains("end"))
+            {
+                EndWarmup(caller);
+            }
+            else
+            {
+                StartWarmup(caller);
+            }
+            return;
+        }
+
+        var arg = command.GetArg(1).Trim().ToLowerInvariant();
+        if (int.TryParse(arg, out var seconds))
+        {
+            if (seconds <= 0)
+            {
+                EndWarmup(caller);
+            }
+            else
+            {
+                StartWarmup(caller, seconds);
+            }
+            return;
+        }
+
+        switch (arg)
+        {
+            case "end":
+            case "stop":
+            case "off":
+            case "aus":
+                EndWarmup(caller);
+                break;
+            case "start":
+            case "on":
+            case "an":
+                StartWarmup(caller);
+                break;
+            case "pause":
+                SetWarmupPause(caller, true);
+                break;
+            case "unpause":
+            case "resume":
+                SetWarmupPause(caller, false);
+                break;
+            default:
+                ReplyLocalized(caller, command, "sbm_usage_warmup", command.GetArg(0));
+                break;
+        }
+    }
+
+    private void OnMatchPauseCommand(CCSPlayerController? caller, CommandInfo command)
+    {
+        if (!HasPermission(caller, command, PrimaryOrDefault(Config.MatchPauseCommands, "css_matchpause"), Config.ServerPermission))
+            return;
+
+        var invoked = command.GetArg(0).Trim().ToLowerInvariant();
+        if (command.ArgCount <= 1)
+        {
+            if (invoked.Contains("unpause"))
+            {
+                UnpauseMatch(caller);
+            }
+            else
+            {
+                PauseMatch(caller);
+            }
+            return;
+        }
+
+        var arg = command.GetArg(1).Trim().ToLowerInvariant();
+        if (arg is "pause" or "1" or "on" or "true" or "an")
+        {
+            PauseMatch(caller);
+        }
+        else if (arg is "unpause" or "resume" or "0" or "off" or "false" or "aus")
+        {
+            UnpauseMatch(caller);
+        }
+        else
+        {
+            ReplyLocalized(caller, command, "sbm_usage_matchpause", command.GetArg(0));
+        }
+    }
+
+    private void OnGravityCommand(CCSPlayerController? caller, CommandInfo command)
+    {
+        if (!HasPermission(caller, command, PrimaryOrDefault(Config.GravityCommands, "css_svgravity"), Config.ServerPermission))
+            return;
+
+        if (command.ArgCount <= 1)
+        {
+            var current = GetConVarInt("sv_gravity", 800);
+            ReplyLocalized(caller, command, "sbm_current_cvar", "sv_gravity", current);
+            return;
+        }
+
+        if (!int.TryParse(command.GetArg(1), out var gravity) || gravity < 1 || gravity > 10000)
+        {
+            ReplyLocalized(caller, command, "sbm_usage_gravity", command.GetArg(0));
+            return;
+        }
+
+        SetGravity(caller, gravity);
+    }
+
+    private void OnBunnyhopCommand(CCSPlayerController? caller, CommandInfo command)
+    {
+        if (!HasPermission(caller, command, PrimaryOrDefault(Config.BunnyhopCommands, "css_bhop"), Config.ServerPermission))
+            return;
+
+        if (command.ArgCount <= 1)
+        {
+            ToggleBunnyhop(caller);
+            return;
+        }
+
+        if (!TryParseBoolArg(command.GetArg(1), out var enabled))
+        {
+            ReplyLocalized(caller, command, "sbm_usage_toggle", command.GetArg(0));
+            return;
+        }
+
+        SetBunnyhop(caller, enabled);
+    }
+
+    private void OnBuyAnywhereCommand(CCSPlayerController? caller, CommandInfo command)
+    {
+        if (!HasPermission(caller, command, PrimaryOrDefault(Config.BuyAnywhereCommands, "css_buyanywhere"), Config.ServerPermission))
+            return;
+
+        if (command.ArgCount <= 1)
+        {
+            var current = GetConVarInt("mp_buy_anywhere");
+            var label = $"{current} ({GetBuyAnywhereLabel(caller, current)})";
+            ReplyLocalized(caller, command, "sbm_current_cvar", "mp_buy_anywhere", label);
+            return;
+        }
+
+        if (!TryParseBuyAnywhere(command.GetArg(1), out var mode))
+        {
+            ReplyLocalized(caller, command, "sbm_usage_buyanywhere", command.GetArg(0));
+            return;
+        }
+
+        SetBuyAnywhere(caller, mode);
+    }
+
+    private void OnTimelimitCommand(CCSPlayerController? caller, CommandInfo command)
+    {
+        if (!HasPermission(caller, command, PrimaryOrDefault(Config.TimelimitCommands, "css_timelimit"), Config.ServerPermission))
+            return;
+
+        if (command.ArgCount <= 1)
+        {
+            var current = GetConVarInt("mp_timelimit");
+            ReplyLocalized(caller, command, "sbm_current_cvar", "mp_timelimit", current);
+            return;
+        }
+
+        if (!int.TryParse(command.GetArg(1), out var minutes) || minutes < 0)
+        {
+            ReplyLocalized(caller, command, "sbm_usage_int_cvar", command.GetArg(0));
+            return;
+        }
+
+        SetTimelimit(caller, minutes);
+    }
+
+    private void OnInfiniteAmmoCommand(CCSPlayerController? caller, CommandInfo command)
+    {
+        if (!HasPermission(caller, command, PrimaryOrDefault(Config.InfiniteAmmoCommands, "css_infiniteammo"), Config.ServerPermission))
+            return;
+
+        if (command.ArgCount <= 1)
+        {
+            var current = GetConVarInt("sv_infinite_ammo");
+            var label = $"{current} ({GetInfiniteAmmoLabel(caller, current)})";
+            ReplyLocalized(caller, command, "sbm_current_cvar", "sv_infinite_ammo", label);
+            return;
+        }
+
+        if (!TryParseInfiniteAmmo(command.GetArg(1), out var mode))
+        {
+            ReplyLocalized(caller, command, "sbm_usage_infiniteammo", command.GetArg(0));
+            return;
+        }
+
+        SetInfiniteAmmo(caller, mode);
+    }
+
+    private void OnRespawnOnDeathCommand(CCSPlayerController? caller, CommandInfo command)
+    {
+        if (!HasPermission(caller, command, PrimaryOrDefault(Config.RespawnOnDeathCommands, "css_respawnondeath"), Config.ServerPermission))
+            return;
+
+        if (command.ArgCount <= 1)
+        {
+            ToggleRespawnOnDeath(caller);
+            return;
+        }
+
+        if (!TryParseBoolArg(command.GetArg(1), out var enabled))
+        {
+            ReplyLocalized(caller, command, "sbm_usage_toggle", command.GetArg(0));
+            return;
+        }
+
+        SetRespawnOnDeath(caller, enabled);
+    }
+
+    private void OnCheatsCommand(CCSPlayerController? caller, CommandInfo command)
+    {
+        if (!HasPermission(caller, command, PrimaryOrDefault(Config.CheatsCommands, "css_cheats"), Config.ServerPermission))
+            return;
+
+        if (command.ArgCount <= 1)
+        {
+            ToggleCheats(caller);
+            return;
+        }
+
+        if (!TryParseBoolArg(command.GetArg(1), out var enabled))
+        {
+            ReplyLocalized(caller, command, "sbm_usage_toggle", command.GetArg(0));
+            return;
+        }
+
+        SetCheats(caller, enabled);
     }
 }

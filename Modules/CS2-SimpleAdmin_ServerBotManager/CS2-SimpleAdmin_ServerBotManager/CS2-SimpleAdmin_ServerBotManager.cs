@@ -26,9 +26,10 @@ public partial class CS2_SimpleAdmin_ServerBotManager : BasePlugin, IPluginConfi
     private readonly List<(string Name, CommandInfo.CommandCallback Callback)> _registeredCommands = [];
     private readonly List<(string CategoryId, string MenuId)> _registeredMenus = [];
     private bool _menusRegistered;
+    private string _currentBotWeaponMode = "all";
 
     public override string ModuleName => "CS2-SimpleAdmin Server & Bot Manager";
-    public override string ModuleVersion => "1.1.0";
+    public override string ModuleVersion => "1.2.0";
     public override string ModuleAuthor => "CS2-SimpleAdmin Community";
     public override string ModuleDescription => "Advanced Bot Management and Server CVar Management module for CS2-SimpleAdmin";
 
@@ -97,6 +98,9 @@ public partial class CS2_SimpleAdmin_ServerBotManager : BasePlugin, IPluginConfi
         RegisterCommandGroup(Config.BotKillCommands, "Kill all bots or a specific bot", OnBotKillCommand);
         RegisterCommandGroup(Config.BotJoinAfterPlayerCommands, "Toggle or set bot_join_after_player", OnBotJoinAfterPlayerCommand);
         RegisterCommandGroup(Config.BotDifficultyCommands, "Get or set bot_difficulty", OnBotDifficultyCommand);
+        RegisterCommandGroup(Config.BotStopCommands, "Toggle or set bot_stop", OnBotStopCommand);
+        RegisterCommandGroup(Config.BotChatterCommands, "Get or set bot_chatter", OnBotChatterCommand);
+        RegisterCommandGroup(Config.BotWeaponsCommands, "Set bot weapon restriction mode", OnBotWeaponsCommand);
 
         // Server Management Commands
         RegisterCommandGroup(Config.RestartGameCommands, "Restart the game with optional delay", OnRestartGameCommand);
@@ -108,6 +112,17 @@ public partial class CS2_SimpleAdmin_ServerBotManager : BasePlugin, IPluginConfi
         RegisterCommandGroup(Config.MaxroundsCommands, "Get or set mp_maxrounds", OnMaxroundsCommand);
         RegisterCommandGroup(Config.StartmoneyCommands, "Get or set mp_startmoney", OnStartmoneyCommand);
         RegisterCommandGroup(Config.AiraccelerateCommands, "Get or set sv_airaccelerate", OnAiraccelerateCommand);
+        RegisterCommandGroup(Config.FriendlyFireCommands, "Toggle or set mp_friendlyfire", OnFriendlyFireCommand);
+        RegisterCommandGroup(Config.AlltalkCommands, "Toggle or set alltalk voice chat", OnAlltalkCommand);
+        RegisterCommandGroup(Config.WarmupCommands, "Control warmup (start, end, pause, unpause, or duration)", OnWarmupCommand);
+        RegisterCommandGroup(Config.MatchPauseCommands, "Pause or unpause the match", OnMatchPauseCommand);
+        RegisterCommandGroup(Config.GravityCommands, "Get or set sv_gravity", OnGravityCommand);
+        RegisterCommandGroup(Config.BunnyhopCommands, "Toggle or set auto-bunnyhopping", OnBunnyhopCommand);
+        RegisterCommandGroup(Config.BuyAnywhereCommands, "Get or set mp_buy_anywhere", OnBuyAnywhereCommand);
+        RegisterCommandGroup(Config.TimelimitCommands, "Get or set mp_timelimit", OnTimelimitCommand);
+        RegisterCommandGroup(Config.InfiniteAmmoCommands, "Get or set sv_infinite_ammo", OnInfiniteAmmoCommand);
+        RegisterCommandGroup(Config.RespawnOnDeathCommands, "Toggle or set respawn on death for both teams", OnRespawnOnDeathCommand);
+        RegisterCommandGroup(Config.CheatsCommands, "Toggle or set sv_cheats", OnCheatsCommand);
     }
 
     private void RegisterMenuIfEnabled(
@@ -142,18 +157,32 @@ public partial class CS2_SimpleAdmin_ServerBotManager : BasePlugin, IPluginConfi
             RegisterMenuIfEnabled(BotCategoryId, "bot_kill", "sbm_menu_bot_kill", CreateBotKillMenu, Config.BotPermission, Config.BotKillCommands);
             RegisterMenuIfEnabled(BotCategoryId, "bot_join_after_player", "sbm_menu_bot_join_after_player", CreateBotJoinAfterPlayerMenu, Config.BotPermission, Config.BotJoinAfterPlayerCommands);
             RegisterMenuIfEnabled(BotCategoryId, "bot_difficulty", "sbm_menu_bot_difficulty", CreateBotDifficultyMenu, Config.BotPermission, Config.BotDifficultyCommands);
+            RegisterMenuIfEnabled(BotCategoryId, "bot_stop", "sbm_menu_bot_stop", CreateBotStopMenu, Config.BotPermission, Config.BotStopCommands);
+            RegisterMenuIfEnabled(BotCategoryId, "bot_chatter", "sbm_menu_bot_chatter", CreateBotChatterMenu, Config.BotPermission, Config.BotChatterCommands);
+            RegisterMenuIfEnabled(BotCategoryId, "bot_weapons", "sbm_menu_bot_weapons", CreateBotWeaponsMenu, Config.BotPermission, Config.BotWeaponsCommands);
 
             // Advanced Server Management Category
             _sharedApi.RegisterMenuCategory(ServerCategoryId, "sbm_category_server", Config.ServerPermission, Localizer!);
             RegisterMenuIfEnabled(ServerCategoryId, "srv_restart", "sbm_menu_restartgame", CreateRestartGameMenu, Config.ServerPermission, Config.RestartGameCommands);
+            RegisterMenuIfEnabled(ServerCategoryId, "srv_warmup", "sbm_menu_warmup", CreateWarmupMenu, Config.ServerPermission, Config.WarmupCommands);
+            RegisterMenuIfEnabled(ServerCategoryId, "srv_matchpause", "sbm_menu_matchpause", CreateMatchPauseMenu, Config.ServerPermission, Config.MatchPauseCommands);
+            RegisterMenuIfEnabled(ServerCategoryId, "srv_friendlyfire", "sbm_menu_friendlyfire", CreateFriendlyFireMenu, Config.ServerPermission, Config.FriendlyFireCommands);
+            RegisterMenuIfEnabled(ServerCategoryId, "srv_alltalk", "sbm_menu_alltalk", CreateAlltalkMenu, Config.ServerPermission, Config.AlltalkCommands);
             RegisterMenuIfEnabled(ServerCategoryId, "srv_freezetime", "sbm_menu_freezetime", CreateFreezetimeMenu, Config.ServerPermission, Config.FreezetimeCommands);
             RegisterMenuIfEnabled(ServerCategoryId, "srv_buytime", "sbm_menu_buytime", CreateBuytimeMenu, Config.ServerPermission, Config.BuytimeCommands);
+            RegisterMenuIfEnabled(ServerCategoryId, "srv_buyanywhere", "sbm_menu_buyanywhere", CreateBuyAnywhereMenu, Config.ServerPermission, Config.BuyAnywhereCommands);
             RegisterMenuIfEnabled(ServerCategoryId, "srv_limitteams", "sbm_menu_limitteams", CreateLimitteamsMenu, Config.ServerPermission, Config.LimitteamsCommands);
             RegisterMenuIfEnabled(ServerCategoryId, "srv_autoteambalance", "sbm_menu_autoteambalance", CreateAutoteambalanceMenu, Config.ServerPermission, Config.AutoteambalanceCommands);
             RegisterMenuIfEnabled(ServerCategoryId, "srv_roundtime", "sbm_menu_roundtime", CreateRoundtimeMenu, Config.ServerPermission, Config.RoundtimeCommands);
             RegisterMenuIfEnabled(ServerCategoryId, "srv_maxrounds", "sbm_menu_maxrounds", CreateMaxroundsMenu, Config.ServerPermission, Config.MaxroundsCommands);
+            RegisterMenuIfEnabled(ServerCategoryId, "srv_timelimit", "sbm_menu_timelimit", CreateTimelimitMenu, Config.ServerPermission, Config.TimelimitCommands);
             RegisterMenuIfEnabled(ServerCategoryId, "srv_startmoney", "sbm_menu_startmoney", CreateStartmoneyMenu, Config.ServerPermission, Config.StartmoneyCommands);
+            RegisterMenuIfEnabled(ServerCategoryId, "srv_infiniteammo", "sbm_menu_infiniteammo", CreateInfiniteAmmoMenu, Config.ServerPermission, Config.InfiniteAmmoCommands);
+            RegisterMenuIfEnabled(ServerCategoryId, "srv_respawnondeath", "sbm_menu_respawnondeath", CreateRespawnOnDeathMenu, Config.ServerPermission, Config.RespawnOnDeathCommands);
+            RegisterMenuIfEnabled(ServerCategoryId, "srv_gravity", "sbm_menu_gravity", CreateGravityMenu, Config.ServerPermission, Config.GravityCommands);
             RegisterMenuIfEnabled(ServerCategoryId, "srv_airaccelerate", "sbm_menu_airaccelerate", CreateAiraccelerateMenu, Config.ServerPermission, Config.AiraccelerateCommands);
+            RegisterMenuIfEnabled(ServerCategoryId, "srv_bunnyhop", "sbm_menu_bunnyhop", CreateBunnyhopMenu, Config.ServerPermission, Config.BunnyhopCommands);
+            RegisterMenuIfEnabled(ServerCategoryId, "srv_cheats", "sbm_menu_cheats", CreateCheatsMenu, Config.ServerPermission, Config.CheatsCommands);
 
             _menusRegistered = true;
             Logger.LogInformation("Server & Bot Manager menus registered successfully!");
@@ -363,5 +392,15 @@ public partial class CS2_SimpleAdmin_ServerBotManager : BasePlugin, IPluginConfi
             ConVarType.String => float.TryParse(cvar.StringValue, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) ? parsed : fallback,
             _ => fallback
         };
+    }
+
+    private static string GetConVarString(string cvarName, string fallback = "")
+    {
+        var cvar = ConVar.Find(cvarName);
+        if (cvar == null)
+            return fallback;
+
+        var value = cvar.StringValue;
+        return string.IsNullOrWhiteSpace(value) ? fallback : value.Trim();
     }
 }
