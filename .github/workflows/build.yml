@@ -1,9 +1,11 @@
-name: Build and Publish
+name: Build and Release CS2-AdvancedAdmin
 
 on:
   workflow_dispatch:
   push:
     branches: [ "main" ]
+    tags:
+      - 'v*'
     paths-ignore:
       - '**/README.md'
   pull_request:
@@ -16,92 +18,135 @@ env:
   PROJECT_NAME_CS2_SIMPLEADMIN: "CS2-SimpleAdmin"
   PROJECT_PATH_CS2_SIMPLEADMINAPI: "CS2-SimpleAdminApi/CS2-SimpleAdminApi.csproj"
   PROJECT_NAME_CS2_SIMPLEADMINAPI: "CS2-SimpleAdminApi"
+  PROJECT_PATH_SERVERBOTMANAGER: "Modules/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager.csproj"
+  PROJECT_NAME_SERVERBOTMANAGER: "CS2-SimpleAdmin_ServerBotManager"
+  BUILD_OUT_SERVERBOTMANAGER: "Modules/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager/bin/Release/net10.0"
   PROJECT_PATH_FUNCOMMANDSMODULE: "Modules/CS2-SimpleAdmin_FunCommands/CS2-SimpleAdmin_FunCommands/CS2-SimpleAdmin_FunCommands.csproj"
   PROJECT_NAME_FUNCOMMANDSMODULE: "CS2-SimpleAdmin_FunCommands"
   PROJECT_PATH_STEALTHMODULE: "Modules/CS2-SimpleAdmin_StealthModule/CS2-SimpleAdmin_StealthModule.csproj"
   PROJECT_NAME_STEALTHMODULE: "CS2-SimpleAdmin_StealthModule"
-  OUTPUT_PATH: "./counterstrikesharp"
   TMP_PATH: "./tmp"
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions: write-all
+    permissions:
+      contents: write
     outputs:
-      build_version: ${{ steps.get_version.outputs.VERSION }}
+      core_version: ${{ steps.get_versions.outputs.CORE_VERSION }}
+      addon_version: ${{ steps.get_versions.outputs.ADDON_VERSION }}
+      release_tag: ${{ steps.get_versions.outputs.RELEASE_TAG }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup .NET
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
 
-      - name: Get Version
-        id: get_version
-        run: echo "VERSION=$(cat CS2-SimpleAdmin/VERSION)" >> $GITHUB_OUTPUT
+      - name: Read versions
+        id: get_versions
+        run: |
+          CORE_VER="$(tr -d '[:space:]' < CS2-SimpleAdmin/VERSION)"
+          ADDON_VER="$(tr -d '[:space:]' < Modules/CS2-SimpleAdmin_ServerBotManager/VERSION)"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            TAG="v${CORE_VER}-adv${ADDON_VER}"
+          fi
+          echo "CORE_VERSION=${CORE_VER}" >> "$GITHUB_OUTPUT"
+          echo "ADDON_VERSION=${ADDON_VER}" >> "$GITHUB_OUTPUT"
+          echo "RELEASE_TAG=${TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Restore & Build All Projects
         run: |
-          dotnet restore ${{ env.PROJECT_PATH_CS2_SIMPLEADMIN }}
-          dotnet build ${{ env.PROJECT_PATH_CS2_SIMPLEADMIN }} -c Release -o ${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_CS2_SIMPLEADMIN }}
-          dotnet restore ${{ env.PROJECT_PATH_CS2_SIMPLEADMINAPI }}
-          dotnet build ${{ env.PROJECT_PATH_CS2_SIMPLEADMINAPI }} -c Release -o ${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_CS2_SIMPLEADMINAPI }}
-          dotnet restore ${{ env.PROJECT_PATH_FUNCOMMANDSMODULE }}
-          dotnet build ${{ env.PROJECT_PATH_FUNCOMMANDSMODULE }} -c Release -o ${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_FUNCOMMANDSMODULE }}
-          dotnet restore ${{ env.PROJECT_PATH_STEALTHMODULE }}
-          dotnet build ${{ env.PROJECT_PATH_STEALTHMODULE }} -c Release -o ${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_STEALTHMODULE }}
+          dotnet restore "${{ env.PROJECT_PATH_CS2_SIMPLEADMIN }}"
+          dotnet build "${{ env.PROJECT_PATH_CS2_SIMPLEADMIN }}" -c Release -o "${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_CS2_SIMPLEADMIN }}"
 
-      - name: Combine projects
+          dotnet restore "${{ env.PROJECT_PATH_CS2_SIMPLEADMINAPI }}"
+          dotnet build "${{ env.PROJECT_PATH_CS2_SIMPLEADMINAPI }}" -c Release -o "${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_CS2_SIMPLEADMINAPI }}"
+
+          dotnet restore "${{ env.PROJECT_PATH_SERVERBOTMANAGER }}"
+          dotnet build "${{ env.PROJECT_PATH_SERVERBOTMANAGER }}" -c Release
+
+          dotnet restore "${{ env.PROJECT_PATH_FUNCOMMANDSMODULE }}"
+          dotnet build "${{ env.PROJECT_PATH_FUNCOMMANDSMODULE }}" -c Release -o "${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_FUNCOMMANDSMODULE }}"
+
+          dotnet restore "${{ env.PROJECT_PATH_STEALTHMODULE }}"
+          dotnet build "${{ env.PROJECT_PATH_STEALTHMODULE }}" -c Release -o "${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_STEALTHMODULE }}"
+
+      - name: Package Full CS2-AdvancedAdmin & Addon-Only Archives
         run: |
-          mkdir -p ${{ env.OUTPUT_PATH }}/plugins/CS2-SimpleAdmin
-          mkdir -p ${{ env.OUTPUT_PATH }}/plugins/CS2-SimpleAdmin_FunCommands
-          mkdir -p ${{ env.OUTPUT_PATH }}/plugins/CS2-SimpleAdmin_StealthModule
-          mkdir -p ${{ env.OUTPUT_PATH }}/shared/CS2-SimpleAdminApi
+          FULL_STAGE="staging-full/addons/counterstrikesharp"
+          ADDON_STAGE="staging-addon/addons/counterstrikesharp/plugins/${{ env.PROJECT_NAME_SERVERBOTMANAGER }}"
 
-          cp -r ${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_CS2_SIMPLEADMIN }}/* ${{ env.OUTPUT_PATH }}/plugins/CS2-SimpleAdmin/
-          cp -r ${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_FUNCOMMANDSMODULE }}/* ${{ env.OUTPUT_PATH }}/plugins/CS2-SimpleAdmin_FunCommands
-          cp -r ${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_STEALTHMODULE }}/* ${{ env.OUTPUT_PATH }}/plugins/CS2-SimpleAdmin_StealthModule
-          cp -r ${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_CS2_SIMPLEADMINAPI }}/* ${{ env.OUTPUT_PATH }}/shared/CS2-SimpleAdminApi/
+          mkdir -p "${FULL_STAGE}/plugins/${{ env.PROJECT_NAME_CS2_SIMPLEADMIN }}"
+          mkdir -p "${FULL_STAGE}/plugins/${{ env.PROJECT_NAME_SERVERBOTMANAGER }}"
+          mkdir -p "${FULL_STAGE}/plugins/${{ env.PROJECT_NAME_FUNCOMMANDSMODULE }}"
+          mkdir -p "${FULL_STAGE}/plugins/${{ env.PROJECT_NAME_STEALTHMODULE }}"
+          mkdir -p "${FULL_STAGE}/shared/${{ env.PROJECT_NAME_CS2_SIMPLEADMINAPI }}"
+          mkdir -p "${ADDON_STAGE}"
 
-      - name: Zip Main Build Output
-        run: zip -r CS2-SimpleAdmin-${{ steps.get_version.outputs.VERSION }}.zip ${{ env.OUTPUT_PATH }}
+          cp -r "${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_CS2_SIMPLEADMIN }}"/* "${FULL_STAGE}/plugins/${{ env.PROJECT_NAME_CS2_SIMPLEADMIN }}/"
+          cp -r "${{ env.BUILD_OUT_SERVERBOTMANAGER }}"/* "${FULL_STAGE}/plugins/${{ env.PROJECT_NAME_SERVERBOTMANAGER }}/"
+          cp -r "${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_FUNCOMMANDSMODULE }}"/* "${FULL_STAGE}/plugins/${{ env.PROJECT_NAME_FUNCOMMANDSMODULE }}/"
+          cp -r "${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_STEALTHMODULE }}"/* "${FULL_STAGE}/plugins/${{ env.PROJECT_NAME_STEALTHMODULE }}/"
+          cp -r "${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_CS2_SIMPLEADMINAPI }}"/* "${FULL_STAGE}/shared/${{ env.PROJECT_NAME_CS2_SIMPLEADMINAPI }}/"
 
-      - name: Upload all artifacts
+          cp -r "${{ env.BUILD_OUT_SERVERBOTMANAGER }}"/* "${ADDON_STAGE}/"
+
+          (cd staging-full && zip -r "../CS2-AdvancedAdmin-${{ steps.get_versions.outputs.CORE_VERSION }}.zip" addons)
+          (cd staging-addon && zip -r "../${{ env.PROJECT_NAME_SERVERBOTMANAGER }}-v${{ steps.get_versions.outputs.ADDON_VERSION }}.zip" addons)
+
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: CS2-SimpleAdmin-Build-Artifacts
+          name: CS2-AdvancedAdmin-Build-Artifacts
           path: |
-            CS2-SimpleAdmin-${{ steps.get_version.outputs.VERSION }}.zip
+            CS2-AdvancedAdmin-${{ steps.get_versions.outputs.CORE_VERSION }}.zip
+            ${{ env.PROJECT_NAME_SERVERBOTMANAGER }}-v${{ steps.get_versions.outputs.ADDON_VERSION }}.zip
 
   publish:
     needs: build
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    permissions: write-all
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+
       - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
-          name: CS2-SimpleAdmin-Build-Artifacts
+          name: CS2-AdvancedAdmin-Build-Artifacts
           path: .
-      - name: Unzip main build artifact
-        run: unzip CS2-SimpleAdmin-${{ needs.build.outputs.build_version }}.zip -d ./counterstrikesharp
-      - name: Publish combined release
+
+      - name: Publish GitHub Release
         uses: ncipollo/release-action@v1.14.0
         with:
           artifacts: |
-            CS2-SimpleAdmin-${{ needs.build.outputs.build_version }}.zip
-          name: "CS2-SimpleAdmin-${{ needs.build.outputs.build_version }}"
-          tag: "build-${{ needs.build.outputs.build_version }}"
+            CS2-AdvancedAdmin-${{ needs.build.outputs.core_version }}.zip
+            CS2-SimpleAdmin_ServerBotManager-v${{ needs.build.outputs.addon_version }}.zip
+          name: "CS2-AdvancedAdmin v${{ needs.build.outputs.core_version }} (ServerBotManager v${{ needs.build.outputs.addon_version }})"
+          tag: "${{ needs.build.outputs.release_tag }}"
+          allowUpdates: true
+          replacesArtifacts: true
           body: |
-            Place the files in your server as follows:
+            ## CS2-AdvancedAdmin v${{ needs.build.outputs.core_version }} (Server & Bot Manager v${{ needs.build.outputs.addon_version }})
 
-            - CS2-SimpleAdmin:
-              Place the files inside the addons/counterstrikesharp directory.
-              After the first launch, configure the plugin using the JSON config file at:
-              addons/counterstrikesharp/configs/plugins/CS2-SimpleAdmin/CS2-SimpleAdmin.json
+            Built for **CounterStrikeSharp >= 1.0.369 (.NET 10)**, based on `daffyyyy/CS2-SimpleAdmin` v${{ needs.build.outputs.core_version }}.
 
+            ### Downloads
 
-            Remember to restart or reload your game server after installing and configuring the plugins.
+            1. **Full Bundle (`CS2-AdvancedAdmin-${{ needs.build.outputs.core_version }}.zip`)** — Complete deployment
+               - Includes `CS2-SimpleAdmin`, `CS2-SimpleAdminApi`, `CS2-SimpleAdmin_ServerBotManager`, `CS2-SimpleAdmin_FunCommands`, and `CS2-SimpleAdmin_StealthModule`.
+               - Extract directly into your server's `game/csgo/` directory.
+               - Configure core plugin at `addons/counterstrikesharp/configs/plugins/CS2-SimpleAdmin/CS2-SimpleAdmin.json` and the addon at `addons/counterstrikesharp/configs/plugins/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager.json`.
+
+            2. **Addon Only (`CS2-SimpleAdmin_ServerBotManager-v${{ needs.build.outputs.addon_version }}.zip`)** — Drop-in for existing CS2-SimpleAdmin servers
+               - Extract directly into your server's `game/csgo/` directory.
+               - Hot-load with `css_plugins load CS2-SimpleAdmin_ServerBotManager` or restart the server.
+
+            ### Server & Bot Manager Features (`@css/root` by default)
+            - **Bot Management:** Fill with Bots (`!botfill`), Add Bot (`!botadd`), Kick Bot (`!botkick`), Kill Bots (`!botkill`), Bot Join After Player (`!botjoinafterplayer`), Bot Difficulty (`!botdifficulty`)
+            - **Advanced Server:** Restart Game (`!advrestart`), Freezetime (`!freezetime`), Buytime (`!buytime`), Limit Teams (`!limitteams`), Auto Team Balance (`!autoteambalance`), Roundtime (`!roundtime`), Max Rounds (`!maxrounds`), Start Money (`!startmoney`), Air Accelerate (`!airaccelerate`)

@@ -80,4 +80,4 @@ Copy the contents of `Modules/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_S
 ## 🔐 Permissions & Releases
 
 - **Default Permission:** `@css/root` (configurable via `BotPermission` and `ServerPermission`, and compatible with CounterStrikeSharp `admin_overrides.json`).
-- **Releases:** Automatically built and published via `.github/workflows/release-serverbotmanager.yml` on module changes to `main`, on `serverbotmanager-v*` tags, or manually via **Actions → Run workflow**.
+- **Releases:** Automatically built and published via `.github/workflows/build.yml` (both as part of the full `CS2-AdvancedAdmin-*.zip` bundle and as a standalone `CS2-SimpleAdmin_ServerBotManager-v*.zip` archive).
