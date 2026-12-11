@@ -69,18 +69,21 @@ jobs:
           body: |
             ## CS2-SimpleAdmin Server & Bot Manager v${{ steps.version.outputs.VERSION }}
 
-            Drop-in Addon-Modul für bestehende **CS2-SimpleAdmin** Installationen (.NET 10 / CounterStrikeSharp API >= 1.0.369).
+            Drop-in addon module for existing **CS2-SimpleAdmin** installations (.NET 10 / CounterStrikeSharp API >= 1.0.369).
 
-            ### Installation (Drop-in)
-            1. ZIP herunterladen (`CS2-SimpleAdmin_ServerBotManager-v${{ steps.version.outputs.VERSION }}.zip`).
-            2. Archiv direkt in das `game/csgo/`-Verzeichnis des Servers entpacken, sodass folgender Pfad entsteht:
+            ### Requirements
+            - Working `CS2-SimpleAdmin` installation (v1.9.x / .NET 10) including `MenuManagerCS2`
+            - `addons/counterstrikesharp/shared/CS2-SimpleAdminApi/CS2-SimpleAdminApi.dll` present on the server
+
+            ### Drop-in Installation
+            1. Download `CS2-SimpleAdmin_ServerBotManager-v${{ steps.version.outputs.VERSION }}.zip`.
+            2. Extract directly into your server's `game/csgo/` directory so the resulting path is:
                `game/csgo/addons/counterstrikesharp/plugins/CS2-SimpleAdmin_ServerBotManager/`
-            3. Voraussetzung: `CS2-SimpleAdmin` sowie `addons/counterstrikesharp/shared/CS2-SimpleAdminApi/CS2-SimpleAdminApi.dll` müssen bereits installiert sein.
-            4. Server neu starten oder live laden mit:
+            3. Restart the server or hot-load the addon with:
                `css_plugins load CS2-SimpleAdmin_ServerBotManager`
-            5. Optional Konfiguration anpassen unter:
+            4. Optionally customize the generated config at:
                `addons/counterstrikesharp/configs/plugins/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager.json`
 
-            ### Enthaltene Funktionen (`@css/root`)
-            - **Bot-Verwaltung:** Mit Bots auffüllen (`!botfill`), Bot hinzufügen (`!botadd`), Bot kicken (`!botkick`), Bots töten (`!botkill`), Bot Join After Player (`!botjoinafterplayer`), Bot-Schwierigkeit (`!botdifficulty`)
-            - **Server-Einstellungen:** Restartgame (`!advrestart`), Freezetime (`!freezetime`), Buytime (`!buytime`), Limitteams (`!limitteams`), Autoteambalance (`!autoteambalance`), Roundtime (`!roundtime`), Maxrounds (`!maxrounds`), Startmoney (`!startmoney`), Airaccelerate (`!airaccelerate`)
+            ### Included Features (`@css/root` by default)
+            - **Bot Management:** Fill with Bots (`!botfill`), Add Bot (`!botadd`), Kick Bot (`!botkick`), Kill Bots (`!botkill`), Bot Join After Player (`!botjoinafterplayer`), Bot Difficulty (`!botdifficulty`)
+            - **Advanced Server:** Restart Game (`!advrestart`), Freezetime (`!freezetime`), Buytime (`!buytime`), Limit Teams (`!limitteams`), Auto Team Balance (`!autoteambalance`), Roundtime (`!roundtime`), Max Rounds (`!maxrounds`), Start Money (`!startmoney`), Air Accelerate (`!airaccelerate`)

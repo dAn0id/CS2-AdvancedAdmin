@@ -12,50 +12,50 @@
 
 # CS2-AdvancedAdmin (`CS2-SimpleAdmin_ServerBotManager`)
 
-> **Erweitertes Bot- & Server-Management-Addon für [CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin).**  
-> Dieses Repository ist ein Fork von `daffyyyy/CS2-SimpleAdmin` und stellt das eigenständige Drop-in-Modul **`CS2-SimpleAdmin_ServerBotManager`** bereit. Es erweitert bestehende CS2-SimpleAdmin-Installationen über die offizielle `CS2-SimpleAdminApi` nahtlos um zusätzliche `!admin`-Menüs sowie Chat- und Konsolen-Befehle – **ohne das Core-Plugin zu verändern**.
+> **Advanced Bot & Server Management addon for [CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin).**  
+> This repository is a fork of `daffyyyy/CS2-SimpleAdmin` providing the standalone drop-in module **`CS2-SimpleAdmin_ServerBotManager`**. It seamlessly extends existing CS2-SimpleAdmin installations via the official `CS2-SimpleAdminApi` with dedicated `!admin` menus as well as chat and console commands — **without modifying the core plugin**.
 
 ---
 
-## ⚙️ Requirements (Voraussetzungen)
+## ⚙️ Requirements
 
-Damit das Addon geladen werden kann, muss eine funktionsfähige **CS2-SimpleAdmin**-Installation vorhanden sein:
+A working **CS2-SimpleAdmin** installation is required to load this addon:
 
-- **CS2 Dedicated Server** (Linux oder Windows)
+- **CS2 Dedicated Server** (Linux or Windows)
 - **[Metamod:Source](https://www.sourcemm.net/)**
-- **[CounterStrikeSharp](https://github.com/roflmuffin/CounterStrikeSharp)** (`>= 1.0.369`, .NET 10 Runtime)
-- **[CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin)** (v1.9.x / .NET 10) inkl. Core-Abhängigkeiten:
+- **[CounterStrikeSharp](https://github.com/roflmuffin/CounterStrikeSharp)** (`>= 1.0.369`, .NET 10 runtime)
+- **[CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin)** (v1.9.x / .NET 10) including its core dependencies:
   - `addons/counterstrikesharp/plugins/CS2-SimpleAdmin/`
   - `addons/counterstrikesharp/shared/CS2-SimpleAdminApi/CS2-SimpleAdminApi.dll`
-  - [MenuManagerCS2](https://github.com/NickFox007/MenuManagerCS2) (für das `!admin`-Menü)
-  - [PlayerSettingsCS2](https://github.com/NickFox007/PlayerSettingsCS2) & [AnyBaseLibCS2](https://github.com/NickFox007/AnyBaseLibCS2) (Abhängigkeiten von MenuManagerCS2)
-  - Konfigurierte Datenbank für CS2-SimpleAdmin (MySQL oder SQLite)
+  - [MenuManagerCS2](https://github.com/NickFox007/MenuManagerCS2) (required for `!admin` menus)
+  - [PlayerSettingsCS2](https://github.com/NickFox007/PlayerSettingsCS2) & [AnyBaseLibCS2](https://github.com/NickFox007/AnyBaseLibCS2) (dependencies of MenuManagerCS2)
+  - Configured database for CS2-SimpleAdmin (MySQL or SQLite)
 
 ---
 
-## 📋 Notwendige Vorarbeiten (vor der Installation)
+## 📋 Prerequisites (Before Installation)
 
-Prüfe vor dem Einspielen des Addons folgende Punkte auf deinem Server:
+Verify the following on your server before installing the addon:
 
-1. **Basis-Installation verifizieren:**
-   Führe in der Server-Konsole `css_plugins list` aus und stelle sicher, dass `CS2-SimpleAdmin` und `MenuManager` ohne Fehler geladen sind und `!admin` im Spiel funktioniert.
-2. **Shared API prüfen:**
-   Vergewissere dich, dass die Datei `game/csgo/addons/counterstrikesharp/shared/CS2-SimpleAdminApi/CS2-SimpleAdminApi.dll` vorhanden ist (Bestandteil des regulären CS2-SimpleAdmin-Releases).
-3. **Admin-Berechtigungen (`@css/root`) sicherstellen:**
-   Alle Menüs und Commands dieses Addons erfordern standardmäßig das Flag **`@css/root`**. Stelle sicher, dass dein Account dieses Flag in CS2-SimpleAdmin (Datenbank / `css_addadmin`) oder in `addons/counterstrikesharp/configs/admins.json` besitzt. *(Das Flag lässt sich nach dem ersten Start in der Addon-Config frei anpassen.)*
-4. **Kein Konflikt mit Core-Commands:**
-   Das Addon registriert für den erweiterten Neustart standardmäßig `!advrestart` / `!restartround`, sodass bestehende CS2-SimpleAdmin-Commands wie `!rr`, `!restart` oder `!restartgame` unverändert weiter funktionieren.
+1. **Verify your base installation:**
+   Run `css_plugins list` in the server console and confirm that both `CS2-SimpleAdmin` and `MenuManager` are loaded without errors and that `!admin` opens in-game.
+2. **Verify the Shared API DLL:**
+   Confirm that `game/csgo/addons/counterstrikesharp/shared/CS2-SimpleAdminApi/CS2-SimpleAdminApi.dll` exists (included in the standard CS2-SimpleAdmin release).
+3. **Prepare admin permissions (`@css/root`):**
+   All menus and commands in this addon require the **`@css/root`** permission flag by default. Make sure authorized admins have `@css/root` assigned in CS2-SimpleAdmin (database / `css_addadmin`) or in `addons/counterstrikesharp/configs/admins.json`. *(Permissions can be customized in the addon config after first load.)*
+4. **No conflict with core commands:**
+   The addon registers `!advrestart` / `!restartround` by default for delayed restarts, leaving existing CS2-SimpleAdmin core commands (`!rr`, `!restart`, `!restartgame`) untouched.
 
 ---
 
 ## 🚀 Setup & Installation (Drop-in)
 
-Das Modul kann direkt zu jeder bestehenden CS2-SimpleAdmin-Installation hinzugefügt werden:
+This module can be dropped directly into any existing CS2-SimpleAdmin installation:
 
-1. **Release herunterladen:**
-   Lade das aktuelle Archiv `CS2-SimpleAdmin_ServerBotManager-v*.zip` aus den **[GitHub Releases](https://github.com/dAn0id/CS2-AdvancedAdmin/releases)** herunter.
-2. **In das Server-Verzeichnis entpacken:**
-   Entpacke die ZIP-Datei direkt in dein `game/csgo/`-Verzeichnis. Danach muss folgende Struktur vorliegen:
+1. **Download the latest release:**
+   Grab `CS2-SimpleAdmin_ServerBotManager-v*.zip` from **[GitHub Releases](https://github.com/dAn0id/CS2-AdvancedAdmin/releases)**.
+2. **Extract to your server directory:**
+   Extract the archive directly into your `game/csgo/` directory so the resulting structure is:
    ```text
    game/csgo/addons/counterstrikesharp/plugins/CS2-SimpleAdmin_ServerBotManager/
    ├── CS2-SimpleAdmin_ServerBotManager.dll
@@ -64,80 +64,80 @@ Das Modul kann direkt zu jeder bestehenden CS2-SimpleAdmin-Installation hinzugef
        ├── de.json
        └── en.json
    ```
-   > **Hinweis:** Lege keine zweite `CS2-SimpleAdminApi.dll` in den Plugin-Ordner – das Addon nutzt automatisch die bereits vorhandene Shared-DLL aus `addons/counterstrikesharp/shared/CS2-SimpleAdminApi/`.
-3. **Addon laden:**
-   Starte den Server neu **oder** lade das Modul direkt im laufenden Betrieb über RCON / Server-Konsole:
+   > **Note:** Do not place a second copy of `CS2-SimpleAdminApi.dll` inside the plugin folder — the addon automatically uses the shared DLL from `addons/counterstrikesharp/shared/CS2-SimpleAdminApi/`.
+3. **Load the addon:**
+   Restart your server **or** hot-load the module via RCON / server console:
    ```text
    css_plugins load CS2-SimpleAdmin_ServerBotManager
    ```
-4. **Funktion prüfen:**
-   - `css_plugins list` sollte `CS2-SimpleAdmin Server & Bot Manager` als geladen anzeigen.
-   - Im Spiel `!admin` öffnen → als `@css/root`-Admin erscheinen die neuen Kategorien **Bot-Verwaltung** und **Server-Einstellungen** (automatisch in Deutsch/Englisch je nach `css_lang`).
+4. **Verify:**
+   - `css_plugins list` should show `CS2-SimpleAdmin Server & Bot Manager` as loaded.
+   - Open `!admin` in-game — admins with `@css/root` will see the new **Bot Management** and **Advanced Server** categories (localized per player in English/German based on `css_lang`).
 
 ---
 
-## 🔧 Konfiguration
+## 🔧 Configuration
 
-Beim ersten Laden wird automatisch eine Konfigurationsdatei erstellt:
+On first load, the configuration file is generated automatically at:
 ```text
 game/csgo/addons/counterstrikesharp/configs/plugins/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager.json
 ```
 
-Wichtige Einstellungen:
-- **`BotPermission` / `ServerPermission`**: Standardmäßig `"@css/root"` – kann auf beliebige CounterStrikeSharp-Flags geändert werden (zusätzlich werden `admin_overrides.json`-Overrides pro Command respektiert).
-- **`BotFillTargetCount`**: Standard-Spielerzahl für `!botfill` (Standard: `10`).
-- **`SyncRoundtimeModeCvars`**: Synchronisiert bei `!roundtime` neben `mp_roundtime` auch `mp_roundtime_defuse` und `mp_roundtime_hostage` (Standard: `true`).
-- **`AutoRaiseMaxMoney`**: Erhöht `mp_maxmoney` automatisch, falls `mp_startmoney` höher gesetzt wird (Standard: `true`).
-- **`*Presets`**: Alle Auswahlwerte in den `!admin`-Untermenüs (z. B. `AiracceleratePresets`, `BuytimePresets`, `StartmoneyPresets`, `BotDifficultyPresets`).
-- **`*Commands`**: Alle Command-Aliase sind frei anpassbar. Eine leere Liste `[]` deaktiviert den jeweiligen Command inkl. Menüeintrag.
+Key options:
+- **`BotPermission` / `ServerPermission`**: Default `"@css/root"` — can be changed to any CounterStrikeSharp flag (per-command overrides in `admin_overrides.json` are also supported).
+- **`BotFillTargetCount`**: Default total player count for `!botfill` (default: `10`).
+- **`SyncRoundtimeModeCvars`**: When enabled (`true`), `!roundtime` updates `mp_roundtime`, `mp_roundtime_defuse`, and `mp_roundtime_hostage` together.
+- **`AutoRaiseMaxMoney`**: When enabled (`true`), automatically raises `mp_maxmoney` if `mp_startmoney` is set higher than the current limit.
+- **`*Presets`**: Configurable menu presets for all `!admin` submenus (e.g., `AiracceleratePresets`, `BuytimePresets`, `StartmoneyPresets`, `BotDifficultyPresets`).
+- **`*Commands`**: Customize command aliases freely. Setting a list to `[]` disables that command and hides its menu entry.
 
 ---
 
-## 🎛️ Funktionsübersicht
+## 🎛️ Feature Overview
 
-### Bot-Verwaltung (`!admin` → **Bot-Verwaltung** / **Bot Management**)
-| Funktion | Commands | Beschreibung |
+### Bot Management (`!admin` → **Bot Management**)
+| Feature | Commands | Description |
 | :--- | :--- | :--- |
-| **Mit Bots auffüllen** | `!botfill [Anzahl]`, `!fillbots` | Setzt `bot_quota_mode fill` + `bot_quota` (Standard: `10`; `0` kickt alle Bots) |
-| **Bot hinzufügen** | `!botadd [random\|ct\|t] [Anzahl]`, `!addbot` | Fügt zufällige oder Team-basierte Bots (`bot_add`, `bot_add_ct`, `bot_add_t`) hinzu |
-| **Bot kicken** | `!botkick [random\|all\|ct\|t\|<Name>]`, `!kickbot` | Kickt zufälligen Bot, gezielt per Name/Menü oder alle Bots |
-| **Bots töten** | `!botkill [all\|ct\|t\|<Name>]`, `!killbot`, `!killbots` | Tötet alle lebenden Bots, ein Team oder einen einzelnen Bot |
-| **Bot Join After Player** | `!botjoinafterplayer [on\|off\|1\|0]`, `!bjap` | Schaltet `bot_join_after_player` um oder setzt es gezielt |
-| **Bot-Schwierigkeit** | `!botdifficulty [0-5\|easy\|normal\|hard\|expert]`, `!botdiff` | Zeigt oder setzt `bot_difficulty` (`0` = Einfach bis `3` = Experte) |
+| **Fill with Bots** | `!botfill [count]`, `!fillbots` | Sets `bot_quota_mode fill` + `bot_quota` (default: `10`; `0` kicks all bots) |
+| **Add Bot** | `!botadd [random\|ct\|t] [count]`, `!addbot` | Adds random or team-based bots (`bot_add`, `bot_add_ct`, `bot_add_t`) |
+| **Kick Bot** | `!botkick [random\|all\|ct\|t\|<name>]`, `!kickbot` | Kicks a random bot, a specific bot by name/menu, or all bots |
+| **Kill Bots** | `!botkill [all\|ct\|t\|<name>]`, `!killbot`, `!killbots` | Kills all alive bots, a specific team, or an individual bot |
+| **Bot Join After Player** | `!botjoinafterplayer [on\|off\|1\|0]`, `!bjap` | Toggles or sets `bot_join_after_player` |
+| **Bot Difficulty** | `!botdifficulty [0-5\|easy\|normal\|hard\|expert]`, `!botdiff` | Gets or sets `bot_difficulty` (`0` = Easy up to `3` = Expert) |
 
-### Server-Einstellungen (`!admin` → **Server-Einstellungen** / **Advanced Server**)
-| Funktion | Commands | CVar / Verhalten |
+### Advanced Server (`!admin` → **Advanced Server**)
+| Feature | Commands | CVar / Behavior |
 | :--- | :--- | :--- |
-| **Restartgame** | `!advrestart [Sek]`, `!restartround` | `mp_restartgame <Sek>` (Standard: `2s`, Menü-Presets: `1, 2, 3, 5, 10`) |
-| **Freezetime** | `!freezetime [Sek]`, `!ft` | Zeigt oder setzt `mp_freezetime` |
-| **Buytime** | `!buytime [Sek]`, `!bt` | Zeigt oder setzt `mp_buytime` |
-| **Limitteams** | `!limitteams [Wert]`, `!lt` | Zeigt oder setzt `mp_limitteams` (`0` = unbegrenzt) |
-| **Autoteambalance** | `!autoteambalance [on\|off\|1\|0]`, `!atb` | Schaltet `mp_autoteambalance` um oder setzt es gezielt |
-| **Roundtime** | `!roundtime [Min]`, `!rt` | Zeigt oder setzt `mp_roundtime` (+ `_defuse` & `_hostage`) |
-| **Maxrounds** | `!maxrounds [Runden]`, `!mr` | Zeigt oder setzt `mp_maxrounds` (`0` = unbegrenzt) |
-| **Startmoney** | `!startmoney [Betrag]`, `!sm` | Zeigt oder setzt `mp_startmoney` |
-| **Airaccelerate** | `!airaccelerate [Wert]`, `!aa` | Zeigt oder setzt `sv_airaccelerate` |
+| **Restart Game** | `!advrestart [seconds]`, `!restartround` | `mp_restartgame <seconds>` (default: `2s`, menu presets: `1, 2, 3, 5, 10`) |
+| **Freezetime** | `!freezetime [seconds]`, `!ft` | Gets or sets `mp_freezetime` |
+| **Buytime** | `!buytime [seconds]`, `!bt` | Gets or sets `mp_buytime` |
+| **Limit Teams** | `!limitteams [value]`, `!lt` | Gets or sets `mp_limitteams` (`0` = unlimited) |
+| **Auto Team Balance** | `!autoteambalance [on\|off\|1\|0]`, `!atb` | Toggles or sets `mp_autoteambalance` |
+| **Roundtime** | `!roundtime [minutes]`, `!rt` | Gets or sets `mp_roundtime` (+ `_defuse` & `_hostage`) |
+| **Max Rounds** | `!maxrounds [rounds]`, `!mr` | Gets or sets `mp_maxrounds` (`0` = unlimited) |
+| **Start Money** | `!startmoney [amount]`, `!sm` | Gets or sets `mp_startmoney` |
+| **Air Accelerate** | `!airaccelerate [value]`, `!aa` | Gets or sets `sv_airaccelerate` |
 
-*(Alle Befehle funktionieren im Chat mit `!`/`/` sowie in der Client- oder Server-Konsole mit `css_`-Präfix.)*
+*(All commands work in chat using `!` or `/`, and in client/server console with the `css_` prefix.)*
 
 ---
 
-## 🛠️ Selbst bauen (Entwicklung)
+## 🛠️ Building from Source
 
-Benötigt das **.NET 10 SDK**:
+Requires the **.NET 10 SDK**:
 
 ```bash
 dotnet build Modules/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager.sln -c Release
 ```
 
-Die fertigen Plugin-Dateien liegen anschließend unter:
+The compiled addon files will be located at:
 `Modules/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager/bin/Release/net10.0/`
 
-Weitere Details zum Modul findest du in [Modules/CS2-SimpleAdmin_ServerBotManager/README.md](Modules/CS2-SimpleAdmin_ServerBotManager/README.md).
+For additional module details, see [Modules/CS2-SimpleAdmin_ServerBotManager/README.md](Modules/CS2-SimpleAdmin_ServerBotManager/README.md).
 
 ---
 
-## 📚 Upstream & Lizenz
+## 📚 Upstream & License
 
-- **Basis-Plugin:** [daffyyyy/CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin) ([Wiki & Dokumentation](https://cs2-simpleadmin.daffyy.dev))
-- **Lizenz:** GPL-3.0 – siehe [LICENSE](LICENSE).
+- **Base Plugin:** [daffyyyy/CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin) ([Wiki & Documentation](https://cs2-simpleadmin.daffyy.dev))
+- **License:** GPL-3.0 — see [LICENSE](LICENSE).
