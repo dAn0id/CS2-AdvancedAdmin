@@ -140,8 +140,7 @@ Key options:
 
 Because `CS2-SimpleAdmin_ServerBotManager` lives in its own isolated module directory (`Modules/CS2-SimpleAdmin_ServerBotManager/`), core updates from `daffyyyy/CS2-SimpleAdmin` can be merged cleanly without touching module code.
 
-- **Automated Sync (GitHub Actions):** `.github/workflows/sync-upstream.yml` checks `daffyyyy/CS2-SimpleAdmin` daily at `04:00 UTC` (and can also be triggered manually via **Actions → Sync Upstream → Run workflow**). When new commits are found, it automatically opens a Pull Request to `main` (or an Issue if manual conflict/workflow resolution is needed). Merging the PR triggers a new `CS2-AdvancedAdmin` release automatically.
-  > **GitHub Setting:** Enable **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests** so the workflow can open PRs.
+- **Automated Sync (GitHub Actions):** `.github/workflows/sync-upstream.yml` checks `daffyyyy/CS2-SimpleAdmin` daily at `04:00 UTC` (and can also be triggered manually via **Actions → Sync Upstream → Run workflow**). Clean upstream updates are automatically merged into `main` and immediately trigger a new `CS2-AdvancedAdmin` release via `.github/workflows/build.yml`. If a merge conflict or workflow file change occurs, an Issue is opened automatically with manual merge instructions.
 - **Manual Sync:**
   ```bash
   git fetch upstream

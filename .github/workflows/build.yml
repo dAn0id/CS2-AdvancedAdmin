@@ -2,6 +2,7 @@ name: Build and Release CS2-AdvancedAdmin
 
 on:
   workflow_dispatch:
+  workflow_call:
   push:
     branches: [ "main" ]
     tags:
@@ -38,6 +39,8 @@ jobs:
       release_tag: ${{ steps.get_versions.outputs.RELEASE_TAG }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_call' && 'main' || '' }}
 
       - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
@@ -108,12 +111,14 @@ jobs:
 
   publish:
     needs: build
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_call' && 'main' || '' }}
 
       - name: Download build artifacts
         uses: actions/download-artifact@v4
