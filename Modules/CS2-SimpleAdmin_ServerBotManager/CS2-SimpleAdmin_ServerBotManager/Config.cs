@@ -32,6 +32,7 @@ public class Config : IBasePluginConfig
 
     // Bot management commands (empty list disables command & menu entry)
     public List<string> BotFillCommands { get; set; } = ["css_botfill", "css_fillbots"];
+    public List<string> BotDeactivateCommands { get; set; } = ["css_botdeactivate", "css_deactivatebots", "css_nobots"];
     public List<string> BotAddCommands { get; set; } = ["css_botadd", "css_addbot"];
     public List<string> BotKickCommands { get; set; } = ["css_botkick", "css_kickbot"];
     public List<string> BotKillCommands { get; set; } = ["css_botkill", "css_killbot", "css_killbots"];

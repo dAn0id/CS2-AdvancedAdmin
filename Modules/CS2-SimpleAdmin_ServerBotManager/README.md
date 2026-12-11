@@ -57,7 +57,8 @@ Copy the contents of `Modules/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_S
 ## 🎛️ Features & Commands
 
 ### Bot Management (`!admin` → Bot Management)
-- **Fill with Bots** (`!botfill [count]` / `!fillbots`, default `10`): Sets `bot_quota_mode fill` and `bot_quota <count>` (`0` kicks all bots).
+- **Fill with Bots** (`!botfill [count]` / `!fillbots`, default `10`): Sets `bot_quota_mode fill` and `bot_quota <count>` (`0` deactivates bots).
+- **Deactivate Bots** (`!botdeactivate` / `!deactivatebots` / `!nobots`): Reverses Fill with Bots (`bot_quota_mode normal`, `bot_quota 0`, kicks all bots).
 - **Add Bot** (`!botadd [random|ct|t] [count]` / `!addbot`): Adds one or more bots randomly or to CT/T.
 - **Kick Bot** (`!botkick [random|all|ct|t|<name>]` / `!kickbot`): Kicks a random bot, a specific bot by name (exact or partial match), a random bot from CT/T, or all bots.
 - **Kill Bots** (`!botkill [all|ct|t|<name>]` / `!killbot`, `!killbots`): Kills all alive bots, all alive bots on CT/T, or a specific bot.

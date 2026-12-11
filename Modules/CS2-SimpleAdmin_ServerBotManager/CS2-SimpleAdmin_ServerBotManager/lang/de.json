@@ -11,7 +11,10 @@
 	"sbm_menu_bot_fill": "Mit Bots auffüllen",
 	"sbm_menu_bot_fill_default": "Auf {0} Spieler auffüllen (Standard)",
 	"sbm_menu_bot_fill_value": "Auf {0} Spieler auffüllen",
-	"sbm_menu_bot_fill_zero": "0 (Alle Bots kicken)",
+	"sbm_menu_bot_fill_zero": "0 (Bots deaktivieren)",
+
+	"sbm_menu_bot_deactivate": "Bots deaktivieren",
+	"sbm_menu_bot_deactivate_confirm": "Alle Bots deaktivieren (Quota 0 & Kick)",
 
 	"sbm_menu_bot_add": "Bot hinzufügen",
 	"sbm_menu_bot_add_random": "Bot hinzufügen (Zufällig)",
@@ -47,6 +50,7 @@
 	"sbm_menu_airaccelerate": "Airaccelerate",
 
 	"sbm_admin_bot_fill": "{lightred}{0}{default} hat den Server mit Bots auf insgesamt {lightred}{1}{default} Spieler aufgefüllt!",
+	"sbm_admin_bot_deactivate": "{lightred}{0}{default} hat Bots deaktiviert (Quota 0, Fill-Modus aus)!",
 	"sbm_admin_bot_add_random": "{lightred}{0}{default} hat einen Bot hinzugefügt (zufälliges Team)!",
 	"sbm_admin_bot_add_random_multi": "{lightred}{0}{default} hat {lightred}{1}{default} Bots hinzugefügt (zufälliges Team)!",
 	"sbm_admin_bot_add_ct": "{lightred}{0}{default} hat einen {blue}CT{default}-Bot hinzugefügt!",

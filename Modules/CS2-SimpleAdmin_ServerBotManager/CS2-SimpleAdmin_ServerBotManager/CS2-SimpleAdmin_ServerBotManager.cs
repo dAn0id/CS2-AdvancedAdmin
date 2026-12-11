@@ -28,7 +28,7 @@ public partial class CS2_SimpleAdmin_ServerBotManager : BasePlugin, IPluginConfi
     private bool _menusRegistered;
 
     public override string ModuleName => "CS2-SimpleAdmin Server & Bot Manager";
-    public override string ModuleVersion => "1.0.0";
+    public override string ModuleVersion => "1.1.0";
     public override string ModuleAuthor => "CS2-SimpleAdmin Community";
     public override string ModuleDescription => "Advanced Bot Management and Server CVar Management module for CS2-SimpleAdmin";
 
@@ -91,6 +91,7 @@ public partial class CS2_SimpleAdmin_ServerBotManager : BasePlugin, IPluginConfi
     {
         // Bot Management Commands
         RegisterCommandGroup(Config.BotFillCommands, "Fill the server with bots up to target total players", OnBotFillCommand);
+        RegisterCommandGroup(Config.BotDeactivateCommands, "Deactivate bots (disable fill mode, set quota 0, kick all bots)", OnBotDeactivateCommand);
         RegisterCommandGroup(Config.BotAddCommands, "Add a bot (random or team-based)", OnBotAddCommand);
         RegisterCommandGroup(Config.BotKickCommands, "Kick a bot (random, all, or name-based)", OnBotKickCommand);
         RegisterCommandGroup(Config.BotKillCommands, "Kill all bots or a specific bot", OnBotKillCommand);
@@ -135,6 +136,7 @@ public partial class CS2_SimpleAdmin_ServerBotManager : BasePlugin, IPluginConfi
             // Bot Management Category
             _sharedApi.RegisterMenuCategory(BotCategoryId, "sbm_category_bots", Config.BotPermission, Localizer!);
             RegisterMenuIfEnabled(BotCategoryId, "bot_fill", "sbm_menu_bot_fill", CreateBotFillMenu, Config.BotPermission, Config.BotFillCommands);
+            RegisterMenuIfEnabled(BotCategoryId, "bot_deactivate", "sbm_menu_bot_deactivate", CreateBotDeactivateMenu, Config.BotPermission, Config.BotDeactivateCommands);
             RegisterMenuIfEnabled(BotCategoryId, "bot_add", "sbm_menu_bot_add", CreateBotAddMenu, Config.BotPermission, Config.BotAddCommands);
             RegisterMenuIfEnabled(BotCategoryId, "bot_kick", "sbm_menu_bot_kick", CreateBotKickMenu, Config.BotPermission, Config.BotKickCommands);
             RegisterMenuIfEnabled(BotCategoryId, "bot_kill", "sbm_menu_bot_kill", CreateBotKillMenu, Config.BotPermission, Config.BotKillCommands);

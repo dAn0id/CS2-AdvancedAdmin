@@ -33,6 +33,14 @@ public partial class CS2_SimpleAdmin_ServerBotManager
         FillBots(caller, targetCount);
     }
 
+    private void OnBotDeactivateCommand(CCSPlayerController? caller, CommandInfo command)
+    {
+        if (!HasPermission(caller, command, PrimaryOrDefault(Config.BotDeactivateCommands, "css_botdeactivate"), Config.BotPermission))
+            return;
+
+        DeactivateBots(caller);
+    }
+
     private void OnBotAddCommand(CCSPlayerController? caller, CommandInfo command)
     {
         if (!HasPermission(caller, command, PrimaryOrDefault(Config.BotAddCommands, "css_botadd"), Config.BotPermission))

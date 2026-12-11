@@ -59,6 +59,22 @@ public partial class CS2_SimpleAdmin_ServerBotManager
         return menu;
     }
 
+    private object CreateBotDeactivateMenu(CCSPlayerController admin, MenuContext context)
+    {
+        var currentQuota = GetConVarInt("bot_quota");
+        var botCount = GetActiveBots().Count;
+        var title = $"{TranslateForPlayer(admin, "sbm_menu_bot_deactivate")} [{botCount} | Q:{currentQuota}]";
+        var menu = _sharedApi!.CreateMenuWithBack(title, BotCategoryId, admin);
+
+        _sharedApi.AddMenuOption(menu, TranslateForPlayer(admin, "sbm_menu_bot_deactivate_confirm"), player =>
+        {
+            DeactivateBots(player);
+            ReopenMenuDelayed(player, p => CreateBotDeactivateMenu(p, context));
+        });
+
+        return menu;
+    }
+
     private object CreateBotAddMenu(CCSPlayerController admin, MenuContext context)
     {
         var botCount = GetActiveBots().Count;

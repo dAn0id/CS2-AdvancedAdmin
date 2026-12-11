@@ -49,15 +49,24 @@ public partial class CS2_SimpleAdmin_ServerBotManager
 
         if (targetPlayers == 0)
         {
-            Server.ExecuteCommand("bot_quota 0");
-            Server.ExecuteCommand("bot_kick");
-            ShowActivityAndLog(caller, "sbm_admin_bot_kick_all", "css_botfill 0");
+            DeactivateBots(caller);
             return;
         }
 
         Server.ExecuteCommand("bot_quota_mode fill");
         Server.ExecuteCommand($"bot_quota {targetPlayers}");
         ShowActivityAndLog(caller, "sbm_admin_bot_fill", $"css_botfill {targetPlayers}", targetPlayers);
+    }
+
+    /// <summary>
+    /// Reverses FillBots: resets bot_quota_mode to normal, sets bot_quota to 0, and kicks all bots.
+    /// </summary>
+    private void DeactivateBots(CCSPlayerController? caller)
+    {
+        Server.ExecuteCommand("bot_quota_mode normal");
+        Server.ExecuteCommand("bot_quota 0");
+        Server.ExecuteCommand("bot_kick");
+        ShowActivityAndLog(caller, "sbm_admin_bot_deactivate", "css_botdeactivate");
     }
 
     /// <summary>

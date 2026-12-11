@@ -153,5 +153,5 @@ jobs:
                - Hot-load with `css_plugins load CS2-SimpleAdmin_ServerBotManager` or restart the server.
 
             ### Server & Bot Manager Features (`@css/root` by default)
-            - **Bot Management:** Fill with Bots (`!botfill`), Add Bot (`!botadd`), Kick Bot (`!botkick`), Kill Bots (`!botkill`), Bot Join After Player (`!botjoinafterplayer`), Bot Difficulty (`!botdifficulty`)
+            - **Bot Management:** Fill with Bots (`!botfill`), Deactivate Bots (`!botdeactivate`), Add Bot (`!botadd`), Kick Bot (`!botkick`), Kill Bots (`!botkill`), Bot Join After Player (`!botjoinafterplayer`), Bot Difficulty (`!botdifficulty`)
             - **Advanced Server:** Restart Game (`!advrestart`), Freezetime (`!freezetime`), Buytime (`!buytime`), Limit Teams (`!limitteams`), Auto Team Balance (`!autoteambalance`), Roundtime (`!roundtime`), Max Rounds (`!maxrounds`), Start Money (`!startmoney`), Air Accelerate (`!airaccelerate`)
