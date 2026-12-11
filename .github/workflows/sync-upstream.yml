@@ -1,0 +1,134 @@
+name: Sync Upstream (daffyyyy/CS2-SimpleAdmin)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Run daily at 04:00 UTC
+    - cron: '0 4 * * *'
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fetch upstream and sync
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git remote add upstream https://github.com/daffyyyy/CS2-SimpleAdmin.git
+          git fetch upstream main
+
+          NEW_COMMITS=$(git rev-list --count main..upstream/main)
+          if [ "$NEW_COMMITS" -eq 0 ]; then
+            echo "Already up to date with daffyyyy/CS2-SimpleAdmin (main)."
+            exit 0
+          fi
+
+          COMMIT_LIST=$(git log --oneline main..upstream/main)
+          UPSTREAM_SHA=$(git rev-parse --short upstream/main)
+          SYNC_BRANCH="sync/upstream-main"
+
+          echo "Found ${NEW_COMMITS} new upstream commit(s) up to ${UPSTREAM_SHA}."
+
+          git checkout -B "${SYNC_BRANCH}" main
+
+          if git merge --no-edit upstream/main; then
+            # GITHUB_TOKEN cannot push commits that modify .github/workflows/*
+            if git diff --name-only main.."${SYNC_BRANCH}" | grep -q '^\.github/workflows/'; then
+              echo "Upstream changes modify .github/workflows/; opening issue for manual merge."
+              ISSUE_TITLE="Upstream sync required (${NEW_COMMITS} commits up to ${UPSTREAM_SHA})"
+              ISSUE_BODY=$(cat <<EOF
+          Upstream [daffyyyy/CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin) has **${NEW_COMMITS}** new commit(s), including changes under \`.github/workflows/\` which GitHub's \`GITHUB_TOKEN\` cannot push automatically.
+
+          ### New Upstream Commits
+          \`\`\`text
+          ${COMMIT_LIST}
+          \`\`\`
+
+          ### Manual Merge Steps
+          \`\`\`bash
+          git fetch upstream
+          git merge upstream/main
+          git push origin main
+          \`\`\`
+          EOF
+          )
+              EXISTING_ISSUE=$(gh issue list --state open --search "Upstream sync required in:title" --json number --jq '.[0].number // empty')
+              if [ -n "$EXISTING_ISSUE" ]; then
+                gh issue edit "$EXISTING_ISSUE" --title "$ISSUE_TITLE" --body "$ISSUE_BODY"
+              else
+                gh issue create --title "$ISSUE_TITLE" --body "$ISSUE_BODY"
+              fi
+              exit 0
+            fi
+
+            git push --force origin "${SYNC_BRANCH}"
+
+            PR_TITLE="Sync upstream daffyyyy/CS2-SimpleAdmin (${UPSTREAM_SHA})"
+            PR_BODY=$(cat <<EOF
+          Automated upstream sync from [daffyyyy/CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin) (\`main\`).
+
+          Merging this PR will automatically trigger the **Build and Release CS2-AdvancedAdmin** workflow.
+
+          ### Included Upstream Commits (${NEW_COMMITS})
+          \`\`\`text
+          ${COMMIT_LIST}
+          \`\`\`
+          EOF
+          )
+
+            EXISTING_PR=$(gh pr list --head "${SYNC_BRANCH}" --base main --state open --json number --jq '.[0].number // empty')
+            if [ -n "$EXISTING_PR" ]; then
+              gh pr edit "$EXISTING_PR" --title "$PR_TITLE" --body "$PR_BODY"
+            else
+              gh pr create --base main --head "${SYNC_BRANCH}" --title "$PR_TITLE" --body "$PR_BODY"
+            fi
+          else
+            CONFLICTS=$(git diff --name-only --diff-filter=U)
+            git merge --abort
+
+            echo "Merge conflict detected; opening issue for manual resolution."
+            ISSUE_TITLE="Upstream sync has merge conflicts (${UPSTREAM_SHA})"
+            ISSUE_BODY=$(cat <<EOF
+          Automated merge from [daffyyyy/CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin) encountered merge conflicts.
+
+          ### Conflicting Files
+          \`\`\`text
+          ${CONFLICTS}
+          \`\`\`
+
+          ### New Upstream Commits (${NEW_COMMITS})
+          \`\`\`text
+          ${COMMIT_LIST}
+          \`\`\`
+
+          ### Manual Merge Steps
+          \`\`\`bash
+          git fetch upstream
+          git merge upstream/main
+          # resolve conflicts, then:
+          git commit
+          git push origin main
+          \`\`\`
+          EOF
+          )
+            EXISTING_ISSUE=$(gh issue list --state open --search "Upstream sync has merge conflicts in:title" --json number --jq '.[0].number // empty')
+            if [ -n "$EXISTING_ISSUE" ]; then
+              gh issue edit "$EXISTING_ISSUE" --title "$ISSUE_TITLE" --body "$ISSUE_BODY"
+            else
+              gh issue create --title "$ISSUE_TITLE" --body "$ISSUE_BODY"
+            fi
+          fi

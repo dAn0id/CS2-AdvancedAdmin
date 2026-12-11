@@ -138,15 +138,16 @@ Key options:
 
 ## 🔄 Syncing Upstream Updates (`daffyyyy/CS2-SimpleAdmin`)
 
-Because `CS2-SimpleAdmin_ServerBotManager` lives in its own isolated module directory (`Modules/CS2-SimpleAdmin_ServerBotManager/`), core updates from `daffyyyy/CS2-SimpleAdmin` can be merged cleanly without touching module code:
+Because `CS2-SimpleAdmin_ServerBotManager` lives in its own isolated module directory (`Modules/CS2-SimpleAdmin_ServerBotManager/`), core updates from `daffyyyy/CS2-SimpleAdmin` can be merged cleanly without touching module code.
 
-```bash
-git fetch upstream
-git merge upstream/main
-git push origin main
-```
-
-Pushing the merged `main` branch automatically triggers GitHub Actions to build and publish a new combined `CS2-AdvancedAdmin` release with the updated upstream core.
+- **Automated Sync (GitHub Actions):** `.github/workflows/sync-upstream.yml` checks `daffyyyy/CS2-SimpleAdmin` daily at `04:00 UTC` (and can also be triggered manually via **Actions → Sync Upstream → Run workflow**). When new commits are found, it automatically opens a Pull Request to `main` (or an Issue if manual conflict/workflow resolution is needed). Merging the PR triggers a new `CS2-AdvancedAdmin` release automatically.
+  > **GitHub Setting:** Enable **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests** so the workflow can open PRs.
+- **Manual Sync:**
+  ```bash
+  git fetch upstream
+  git merge upstream/main
+  git push origin main
+  ```
 
 ---
 
