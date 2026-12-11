@@ -12,8 +12,16 @@
 
 # CS2-AdvancedAdmin
 
-> **Complete CS2-SimpleAdmin distribution & drop-in addon (`CS2-SimpleAdmin_ServerBotManager`) for advanced Bot and Server Management.**  
-> This repository extends [daffyyyy/CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin) with the modular **`CS2-SimpleAdmin_ServerBotManager`** addon built on the official `CS2-SimpleAdminApi`. Every release provides **both** a complete ready-to-deploy `CS2-AdvancedAdmin` bundle and a standalone drop-in addon archive for existing `CS2-SimpleAdmin` servers.
+> **Advanced Server Configuration and Bot Management for Counter-Strike 2.**  
+> Based on [daffyyyy/CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin) and its official `CS2-SimpleAdminApi`, this repository provides both a complete ready-to-deploy `CS2-AdvancedAdmin` bundle and the standalone drop-in addon **`CS2-SimpleAdmin_ServerBotManager`**.
+
+## ✨ Key Features — Why "Advanced"?
+
+- ⚙️ **Live Server Configuration:** Adjust gameplay CVars on the fly without editing configs or restarting the server — `mp_restartgame`, `mp_freezetime`, `mp_buytime`, `mp_limitteams`, `mp_autoteambalance`, `mp_roundtime` (auto-synced with `_defuse` & `_hostage`), `mp_maxrounds`, `mp_startmoney` (auto-raising `mp_maxmoney`), and `sv_airaccelerate`.
+- 🤖 **Full Bot Management:** Fill the server up to a target total player count (`bot_quota_mode fill`), deactivate bots in one click (resetting `bot_quota_mode normal`, `bot_quota 0`, and kicking all bots), add random or team-based (`CT`/`T`) bots, kick random/named/all bots, kill all or individual bots, toggle `bot_join_after_player`, and adjust `bot_difficulty`.
+- 🎛️ **Menu + Chat & Console Control:** Every action is available both through the in-game `!admin` menu (showing live CVar values and active presets) and via `!` / `/` chat or `css_` console commands.
+- 🧩 **Drop-in Modular Architecture:** Extends `CS2-SimpleAdmin` via the official API without modifying core files — keeping upstream updates clean and conflict-free.
+- 🌍 **Per-Player Localization & Full Customization:** Automatic English/German localization based on each player's `css_lang`, plus fully configurable permissions (default `@css/root`), command aliases, and menu presets.
 
 ---
 

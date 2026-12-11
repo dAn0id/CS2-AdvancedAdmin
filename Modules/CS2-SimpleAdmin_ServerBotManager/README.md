@@ -1,6 +1,7 @@
 # CS2-SimpleAdmin Server & Bot Manager (Addon Module)
 
-Drop-in addon module for **[CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin)** built on the official `CS2-SimpleAdminApi`. Extends the `!admin` menu and chat/console commands with advanced **Bot Management** and **Server CVar Management** without modifying the core plugin.
+**Advanced Server Configuration and Bot Management** for Counter-Strike 2.  
+Built as a drop-in addon module for **[CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin)** on top of the official `CS2-SimpleAdminApi` — extending `!admin` menus and chat/console commands without modifying the core plugin.
 
 ---
 
