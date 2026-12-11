@@ -1,0 +1,51 @@
+using System.Text.Json.Serialization;
+using CounterStrikeSharp.API.Core;
+
+namespace CS2_SimpleAdmin_ServerBotManager;
+
+public class Config : IBasePluginConfig
+{
+    [JsonPropertyName("ConfigVersion")]
+    public int Version { get; set; } = 1;
+
+    // Permissions (default: @css/root)
+    public string BotPermission { get; set; } = "@css/root";
+    public string ServerPermission { get; set; } = "@css/root";
+
+    // Behavior settings
+    public int BotFillTargetCount { get; set; } = 10;
+    public int DefaultRestartDelay { get; set; } = 2;
+    public bool SyncRoundtimeModeCvars { get; set; } = true;
+    public bool AutoRaiseMaxMoney { get; set; } = true;
+
+    // Menu value presets
+    public List<int> BotFillPresets { get; set; } = [0, 6, 8, 10, 12, 16, 20];
+    public List<int> BotDifficultyPresets { get; set; } = [0, 1, 2, 3];
+    public List<int> RestartGamePresets { get; set; } = [1, 2, 3, 5, 10];
+    public List<int> FreezetimePresets { get; set; } = [0, 1, 3, 5, 10, 15];
+    public List<int> BuytimePresets { get; set; } = [0, 15, 20, 30, 45, 60, 90, 180];
+    public List<int> LimitteamsPresets { get; set; } = [0, 1, 2, 3, 5];
+    public List<float> RoundtimePresets { get; set; } = [1.5f, 1.92f, 2f, 3f, 5f, 10f, 15f];
+    public List<int> MaxroundsPresets { get; set; } = [0, 12, 16, 24, 30, 50];
+    public List<int> StartmoneyPresets { get; set; } = [0, 800, 1600, 5000, 10000, 16000];
+    public List<float> AiracceleratePresets { get; set; } = [12f, 50f, 100f, 150f, 500f, 1000f];
+
+    // Bot management commands (empty list disables command & menu entry)
+    public List<string> BotFillCommands { get; set; } = ["css_botfill", "css_fillbots"];
+    public List<string> BotAddCommands { get; set; } = ["css_botadd", "css_addbot"];
+    public List<string> BotKickCommands { get; set; } = ["css_botkick", "css_kickbot"];
+    public List<string> BotKillCommands { get; set; } = ["css_botkill", "css_killbot", "css_killbots"];
+    public List<string> BotJoinAfterPlayerCommands { get; set; } = ["css_botjoinafterplayer", "css_bjap"];
+    public List<string> BotDifficultyCommands { get; set; } = ["css_botdifficulty", "css_botdiff"];
+
+    // Server management commands (empty list disables command & menu entry)
+    public List<string> RestartGameCommands { get; set; } = ["css_advrestart", "css_restartround"];
+    public List<string> FreezetimeCommands { get; set; } = ["css_freezetime", "css_ft"];
+    public List<string> BuytimeCommands { get; set; } = ["css_buytime", "css_bt"];
+    public List<string> LimitteamsCommands { get; set; } = ["css_limitteams", "css_lt"];
+    public List<string> AutoteambalanceCommands { get; set; } = ["css_autoteambalance", "css_atb"];
+    public List<string> RoundtimeCommands { get; set; } = ["css_roundtime", "css_rt"];
+    public List<string> MaxroundsCommands { get; set; } = ["css_maxrounds", "css_mr"];
+    public List<string> StartmoneyCommands { get; set; } = ["css_startmoney", "css_sm"];
+    public List<string> AiraccelerateCommands { get; set; } = ["css_airaccelerate", "css_aa"];
+}

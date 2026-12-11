@@ -1,0 +1,42 @@
+# CS2-SimpleAdmin Server & Bot Manager Module
+
+An official-API module for [CS2-SimpleAdmin](../../) adding advanced **Bot Management** and **Server CVar Management** via both the `!admin` menu and chat/console commands.
+
+## Features
+
+### Bot Management (`!admin` -> Bot Management / Bot-Verwaltung)
+- **Fill with Bots** (`!botfill [count]`, default `10`): Sets `bot_quota_mode fill` and `bot_quota <count>` to fill the server up to the target total player count (`0` kicks all bots).
+- **Add Bot** (`!botadd [random|ct|t] [count]`): Adds one or more bots randomly or to CT/T.
+- **Kick Bot** (`!botkick [random|all|ct|t|<name>]`): Kicks a random bot, a specific bot by name (exact or partial match), a random bot from CT/T, or all bots.
+- **Kill Bots** (`!botkill [all|ct|t|<name>]`): Kills all alive bots, all alive bots on CT/T, or a specific bot by name.
+- **Bot Join After Player** (`!botjoinafterplayer [on|off|1|0]` / `!bjap`): Toggles or sets `bot_join_after_player`.
+- **Bot Difficulty** (`!botdifficulty [0-5|easy|normal|hard|expert]` / `!botdiff`): Gets or sets `bot_difficulty` (`0` = Easy, `1` = Normal, `2` = Hard, `3` = Expert).
+
+### Server Management (`!admin` -> Advanced Server / Server-Einstellungen)
+- **Restart Game** (`!advrestart [seconds]` / `!restartround [seconds]`): Executes `mp_restartgame <seconds>` (selectable delay presets in menu).
+- **Freezetime** (`!freezetime [seconds]` / `!ft`): Gets or sets `mp_freezetime`.
+- **Buytime** (`!buytime [seconds]` / `!bt`): Gets or sets `mp_buytime`.
+- **Limit Teams** (`!limitteams [value]` / `!lt`): Gets or sets `mp_limitteams` (`0` = unlimited).
+- **Auto Team Balance** (`!autoteambalance [on|off|1|0]` / `!atb`): Toggles or sets `mp_autoteambalance`.
+- **Roundtime** (`!roundtime [minutes]` / `!rt`): Gets or sets `mp_roundtime` (and syncs `mp_roundtime_defuse` & `mp_roundtime_hostage` when `SyncRoundtimeModeCvars` is enabled).
+- **Max Rounds** (`!maxrounds [rounds]` / `!mr`): Gets or sets `mp_maxrounds`.
+- **Start Money** (`!startmoney [amount]` / `!sm`): Gets or sets `mp_startmoney` (auto-raises `mp_maxmoney` if `AutoRaiseMaxMoney` is enabled and value exceeds current max).
+- **Air Accelerate** (`!airaccelerate [value]` / `!aa`): Gets or sets `sv_airaccelerate`.
+
+## Permissions
+- Default permission for both categories and all commands: **`@css/root`** (configurable via `BotPermission` and `ServerPermission` in the generated plugin config JSON, and compatible with CounterStrikeSharp `admin_overrides.json`).
+
+## Build & Installation
+1. Build in Release mode:
+   ```bash
+   dotnet build Modules/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager.sln -c Release
+   ```
+2. Copy the output folder contents (`CS2-SimpleAdmin_ServerBotManager.dll`, `CS2-SimpleAdmin_ServerBotManager.deps.json`, and `lang/`) to:
+   ```
+   csgo/addons/counterstrikesharp/plugins/CS2-SimpleAdmin_ServerBotManager/
+   ```
+3. Ensure `CS2-SimpleAdmin` and `shared/CS2-SimpleAdminApi/CS2-SimpleAdminApi.dll` are installed on the server.
+4. Start/restart the server (or run `css_plugins load CS2-SimpleAdmin_ServerBotManager`) to generate the config at:
+   ```
+   csgo/addons/counterstrikesharp/configs/plugins/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager.json
+   ```
