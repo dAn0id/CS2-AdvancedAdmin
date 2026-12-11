@@ -1,0 +1,87 @@
+name: Release Server & Bot Manager Addon
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'Modules/CS2-SimpleAdmin_ServerBotManager/**'
+      - '.github/workflows/release-serverbotmanager.yml'
+    paths-ignore:
+      - 'Modules/CS2-SimpleAdmin_ServerBotManager/README.md'
+  tags:
+    - 'serverbotmanager-v*'
+
+env:
+  PROJECT_PATH: "Modules/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager.csproj"
+  BUILD_OUT: "Modules/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager/bin/Release/net10.0"
+  PLUGIN_NAME: "CS2-SimpleAdmin_ServerBotManager"
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Read addon version
+        id: version
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/serverbotmanager-v* ]]; then
+            VER="${GITHUB_REF#refs/tags/serverbotmanager-v}"
+          else
+            VER="$(tr -d '[:space:]' < Modules/CS2-SimpleAdmin_ServerBotManager/VERSION)"
+          fi
+          echo "VERSION=${VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore & Build ServerBotManager
+        run: |
+          dotnet restore "${{ env.PROJECT_PATH }}"
+          dotnet build "${{ env.PROJECT_PATH }}" -c Release
+
+      - name: Package drop-in addon archive
+        run: |
+          STAGE_DIR="staging/addons/counterstrikesharp/plugins/${{ env.PLUGIN_NAME }}"
+          mkdir -p "${STAGE_DIR}"
+          cp -r "${{ env.BUILD_OUT }}"/* "${STAGE_DIR}/"
+          ls -la "${STAGE_DIR}" "${STAGE_DIR}/lang"
+          (cd staging && zip -r "../${{ env.PLUGIN_NAME }}-v${{ steps.version.outputs.VERSION }}.zip" addons)
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PLUGIN_NAME }}-v${{ steps.version.outputs.VERSION }}
+          path: ${{ env.PLUGIN_NAME }}-v${{ steps.version.outputs.VERSION }}.zip
+
+      - name: Publish GitHub Release
+        uses: ncipollo/release-action@v1.14.0
+        with:
+          artifacts: "${{ env.PLUGIN_NAME }}-v${{ steps.version.outputs.VERSION }}.zip"
+          name: "CS2-SimpleAdmin Server & Bot Manager v${{ steps.version.outputs.VERSION }}"
+          tag: "serverbotmanager-v${{ steps.version.outputs.VERSION }}"
+          allowUpdates: true
+          replacesArtifacts: true
+          body: |
+            ## CS2-SimpleAdmin Server & Bot Manager v${{ steps.version.outputs.VERSION }}
+
+            Drop-in Addon-Modul für bestehende **CS2-SimpleAdmin** Installationen (.NET 10 / CounterStrikeSharp API >= 1.0.369).
+
+            ### Installation (Drop-in)
+            1. ZIP herunterladen (`CS2-SimpleAdmin_ServerBotManager-v${{ steps.version.outputs.VERSION }}.zip`).
+            2. Archiv direkt in das `game/csgo/`-Verzeichnis des Servers entpacken, sodass folgender Pfad entsteht:
+               `game/csgo/addons/counterstrikesharp/plugins/CS2-SimpleAdmin_ServerBotManager/`
+            3. Voraussetzung: `CS2-SimpleAdmin` sowie `addons/counterstrikesharp/shared/CS2-SimpleAdminApi/CS2-SimpleAdminApi.dll` müssen bereits installiert sein.
+            4. Server neu starten oder live laden mit:
+               `css_plugins load CS2-SimpleAdmin_ServerBotManager`
+            5. Optional Konfiguration anpassen unter:
+               `addons/counterstrikesharp/configs/plugins/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager.json`
+
+            ### Enthaltene Funktionen (`@css/root`)
+            - **Bot-Verwaltung:** Mit Bots auffüllen (`!botfill`), Bot hinzufügen (`!botadd`), Bot kicken (`!botkick`), Bots töten (`!botkill`), Bot Join After Player (`!botjoinafterplayer`), Bot-Schwierigkeit (`!botdifficulty`)
+            - **Server-Einstellungen:** Restartgame (`!advrestart`), Freezetime (`!freezetime`), Buytime (`!buytime`), Limitteams (`!limitteams`), Autoteambalance (`!autoteambalance`), Roundtime (`!roundtime`), Maxrounds (`!maxrounds`), Startmoney (`!startmoney`), Airaccelerate (`!airaccelerate`)

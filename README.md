@@ -18,6 +18,46 @@
 
 ---
 
+## 🧩 CS2-AdvancedAdmin Addon: Server & Bot Manager — Setup
+
+Dieses Fork-Repository enthält das eigenständige Drop-in-Modul **[`CS2-SimpleAdmin_ServerBotManager`](Modules/CS2-SimpleAdmin_ServerBotManager/)**, das sich ohne Änderungen am Core-Plugin in jede bestehende **CS2-SimpleAdmin**-Installation (.NET 10 / CounterStrikeSharp `>= 1.0.369`) einbinden lässt.
+
+### Funktionen (Menü unter `!admin` + Chat-/Konsolen-Commands, Standard-Flag `@css/root`)
+- **Bot-Verwaltung:** Mit Bots auffüllen (`!botfill`), Bot hinzufügen (`!botadd`), Bot kicken (`!botkick`), Bots töten (`!botkill`), Bot Join After Player (`!botjoinafterplayer` / `!bjap`), Bot-Schwierigkeit (`!botdifficulty` / `!botdiff`)
+- **Server-Einstellungen:** Restartgame (`!advrestart`), Freezetime (`!freezetime` / `!ft`), Buytime (`!buytime` / `!bt`), Limitteams (`!limitteams` / `!lt`), Autoteambalance (`!autoteambalance` / `!atb`), Roundtime (`!roundtime` / `!rt`), Maxrounds (`!maxrounds` / `!mr`), Startmoney (`!startmoney` / `!sm`), Airaccelerate (`!airaccelerate` / `!aa`)
+
+### Setup (Drop-in auf bestehender CS2-SimpleAdmin-Installation)
+1. **Voraussetzungen prüfen:**
+   - Laufende `CS2-SimpleAdmin`-Installation (`.NET 10`, CounterStrikeSharp `>= 1.0.369`)
+   - `addons/counterstrikesharp/shared/CS2-SimpleAdminApi/CS2-SimpleAdminApi.dll` vorhanden
+2. **Release herunterladen:**
+   - Lade das aktuelle `CS2-SimpleAdmin_ServerBotManager-v*.zip` aus den [GitHub Releases](https://github.com/dAn0id/CS2-AdvancedAdmin/releases) herunter.
+3. **Auf dem Server entpacken:**
+   - Entpacke das ZIP-Archiv direkt in dein `game/csgo/`-Verzeichnis. Danach liegt das Modul unter:
+     ```text
+     game/csgo/addons/counterstrikesharp/plugins/CS2-SimpleAdmin_ServerBotManager/
+     ├── CS2-SimpleAdmin_ServerBotManager.dll
+     ├── CS2-SimpleAdmin_ServerBotManager.deps.json
+     └── lang/
+         ├── de.json
+         └── en.json
+     ```
+4. **Plugin laden:**
+   - Server neu starten **oder** live über die Server-Konsole / RCON laden:
+     ```text
+     css_plugins load CS2-SimpleAdmin_ServerBotManager
+     ```
+5. **Konfiguration anpassen (optional):**
+   - Nach dem ersten Laden wird die Config automatisch generiert unter:
+     ```text
+     game/csgo/addons/counterstrikesharp/configs/plugins/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager.json
+     ```
+   - Dort können Berechtigungen (`BotPermission`, `ServerPermission`, Standard: `@css/root`), Command-Aliase, Bot-Fill-Ziel (`BotFillTargetCount: 10`) sowie alle Menü-Presets angepasst werden.
+
+Weitere Details und alle Commands findest du in der [Modul-README](Modules/CS2-SimpleAdmin_ServerBotManager/README.md).
+
+---
+
 ## 🚀 Features
 
 - 🎮 **Simple, Intuitive Commands:** Manage players, teams, bans, and server settings using an easy command system.
