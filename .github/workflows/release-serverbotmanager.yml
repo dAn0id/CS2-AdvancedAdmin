@@ -4,13 +4,12 @@ on:
   workflow_dispatch:
   push:
     branches: [ "main" ]
+    tags:
+      - 'serverbotmanager-v*'
     paths:
       - 'Modules/CS2-SimpleAdmin_ServerBotManager/**'
+      - '!Modules/CS2-SimpleAdmin_ServerBotManager/README.md'
       - '.github/workflows/release-serverbotmanager.yml'
-    paths-ignore:
-      - 'Modules/CS2-SimpleAdmin_ServerBotManager/README.md'
-  tags:
-    - 'serverbotmanager-v*'
 
 env:
   PROJECT_PATH: "Modules/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager.csproj"
