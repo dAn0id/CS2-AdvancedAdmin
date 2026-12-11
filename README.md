@@ -3,7 +3,7 @@
     <img src="https://github.com/dAn0id/CS2-AdvancedAdmin/actions/workflows/build.yml/badge.svg" alt="Build and Release CS2-AdvancedAdmin" />
   </a>
   <a href="https://github.com/dAn0id/CS2-AdvancedAdmin/releases/latest">
-    <img src="https://img.shields.io/github/v/release/dAn0id/CS2-AdvancedAdmin?color=orange&label=Release" alt="GitHub Release" />
+    <img src="https://img.shields.io/badge/Releases-Latest-orange?logo=github" alt="GitHub Releases" />
   </a>
   <a href="https://github.com/daffyyyy/CS2-SimpleAdmin">
     <img src="https://img.shields.io/badge/Based%20on-CS2--SimpleAdmin-blue" alt="Based on CS2-SimpleAdmin" />
