@@ -206,14 +206,14 @@ internal static class Panorama
         Set("aaTitle", m.Dashboard ? v.T("Overview", "Übersicht") : m.Title);
         Set("aaSection", m.IsVote ? v.T("VOTE", "ABSTIMMUNG") : m.Section switch
         {
-            "bots" => "BOT CONTROL",
-            "server_advanced" => "SERVER CONTROL",
+            "bots" => v.T("BOT CONTROL", "BOT-VERWALTUNG"),
+            "server_advanced" => v.T("SERVER CONTROL", "SERVEREINSTELLUNGEN"),
             "players" => v.T("PLAYERS", "SPIELER"),
             "admin" => "ADMINS",
             "server" => "SERVER",
             _ => "ADVANCED ADMIN"
         });
-        Set("aaBackText", v.T("Back", "Zurück"));
+        Set("aaBackText", Menus.MenuText.For(p, "sa_menu_back", v.T("Back", "Zurück")));
         Set("aaHomeText", v.T("Overview", "Übersicht"));
         Set("aaPage", $"{v.Page + 1}   /   {v.Pages}");
         Set("aaEmpty", v.T("No entries available", "Keine Einträge verfügbar"));

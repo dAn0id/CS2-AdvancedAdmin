@@ -23,6 +23,24 @@ class CompatibilityTests(unittest.TestCase):
                 match = bindings.search(file.read_text(encoding="utf-8-sig"))
                 self.assertIsNone(match, f"Review native engine dependency in {file}")
 
+    def test_german_menus(self):
+        import json
+        import re
+        root = Path(__file__).resolve().parent
+        for module in ["", "_FunCommands", "_ServerBotManager"]:
+            name = "CS2-SimpleAdmin" + module
+            folder = (root / "Modules" / name if module else root) / name / "lang"
+            de, en = [json.loads((folder / f"{lang}.json").read_text(encoding="utf-8-sig"))
+                      for lang in ("de", "en")]
+            if not module:
+                self.assertEqual(de["sa_menu_back"], "Zurück")
+            self.assertFalse(en.keys() - de.keys())
+            for key, label in en.items():
+                with self.subTest(key=key):
+                    self.assertNotEqual(de[key].strip().casefold(), "hinten")
+                    self.assertEqual(sorted(re.findall(r"\{\d+\}", label)),
+                                     sorted(re.findall(r"\{\d+\}", de[key])))
+
     def test_preview_payload(self):
         import hashlib
         import zipfile

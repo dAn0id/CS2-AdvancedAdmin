@@ -449,10 +449,10 @@ public abstract class BasicMenu
             var localizer = CS2_SimpleAdmin._localizer;
             var pluginsMenu = new MenuBuilder("sa_menu_pluginsmanager_title", admin, localizer);
 
-            pluginsMenu.AddOption("Open Plugins Manager", _ =>
+            pluginsMenu.AddOption("sa_menu_open_plugins", _ =>
             {
                 admin.ExecuteClientCommandFromServer("css_pluginsmanager");
-            });
+            }, isTranslationKey: true);
 
             return pluginsMenu.WithBackButton();
         }
@@ -500,10 +500,10 @@ public abstract class BasicMenu
             var localizer = CS2_SimpleAdmin._localizer;
             var restartMenu = new MenuBuilder("sa_restart_game", admin, localizer);
 
-            restartMenu.AddOption("Restart Round", _ =>
+            restartMenu.AddOption("sa_menu_restart_round", _ =>
             {
                 CS2_SimpleAdmin.RestartGame(admin);
-            });
+            }, isTranslationKey: true);
 
             return restartMenu.WithBackButton();
         }
@@ -587,7 +587,7 @@ public abstract class BasicMenu
             foreach (var adminFlag in CS2_SimpleAdmin.Instance.Config.MenuConfigs.AdminFlags)
             {
                 var hasFlag = AdminManager.PlayerHasPermissions(target, adminFlag.Flag);
-                flagsMenu.AddOption(adminFlag.Name, _ =>
+                flagsMenu.AddOption(MenuText.Preset(admin, adminFlag.Name), _ =>
                 {
                     if (target.IsValid)
                     {
@@ -640,10 +640,10 @@ public abstract class BasicMenu
             var localizer = CS2_SimpleAdmin._localizer;
             var reloadMenu = new MenuBuilder("sa_admin_reload", admin, localizer);
 
-            reloadMenu.AddOption("Reload Admins", _ =>
+            reloadMenu.AddOption("sa_menu_reload_admins", _ =>
             {
                 CS2_SimpleAdmin.Instance.ReloadAdmins(admin);
-            });
+            }, isTranslationKey: true);
 
             return reloadMenu.WithBackButton();
         }
@@ -681,12 +681,12 @@ public abstract class BasicMenu
                 durationText = localizer?["sa_duration"] ?? "Duration";
             }
 
-            var durationMenu = new MenuBuilder($"{localizedAction} {durationText}: {player.PlayerName}");
+            var durationMenu = new MenuBuilder($"{localizedAction} · {player.PlayerName} · {durationText}");
 
             foreach (var durationItem in CS2_SimpleAdmin.Instance.Config.MenuConfigs.Durations)
             {
                 var capturedDuration = durationItem.Duration; // Capture to avoid closure issue
-                durationMenu.AddSubMenu(durationItem.Name, () => onSelectAction(admin, player, capturedDuration));
+                durationMenu.AddSubMenu(MenuText.Preset(admin, durationItem.Name), () => onSelectAction(admin, player, capturedDuration));
             }
 
             return durationMenu.WithBackButton();
@@ -726,7 +726,7 @@ public abstract class BasicMenu
                 reasonText = localizer?["sa_reason"] ?? "Reason";
             }
 
-            var reasonMenu = new MenuBuilder($"{localizedAction} {reasonText}: {player.PlayerName}");
+            var reasonMenu = new MenuBuilder($"{localizedAction} · {player.PlayerName} · {reasonText}");
 
             var reasons = penaltyType switch
             {
@@ -740,7 +740,7 @@ public abstract class BasicMenu
 
             foreach (var reason in reasons)
             {
-                reasonMenu.AddOption(reason, _ =>
+                reasonMenu.AddOption(MenuText.Preset(admin, reason), _ =>
                 {
                     onSelectAction(admin, player, reason);
                 });

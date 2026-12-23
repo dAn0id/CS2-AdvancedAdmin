@@ -21,7 +21,7 @@ public static class DurationMenu
         foreach (var durationItem in durations)
         {
             var duration = durationItem.Duration; // Capture in local variable
-            var name = durationItem.Name;
+            var name = MenuText.Preset(admin, durationItem.Name);
 
             menu.AddMenuOption(name, (controller, option) =>
             {
@@ -37,7 +37,7 @@ public static class DurationMenu
         var menu = AdminMenu.CreateMenu(menuName);
         foreach (var durationItem in CS2_SimpleAdmin.Instance.Config.MenuConfigs.Durations)
         {
-            menu?.AddMenuOption(durationItem.Name, (_, _) => { onSelectAction(admin, player, durationItem.Duration); });
+            menu?.AddMenuOption(MenuText.Preset(admin, durationItem.Name), (_, _) => { onSelectAction(admin, player, durationItem.Duration); });
         }
 
         if (menu != null) AdminMenu.OpenMenu(admin, menu);
