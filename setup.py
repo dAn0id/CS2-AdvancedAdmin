@@ -58,8 +58,8 @@ PACKAGES = {
         GH + "NickFox007/PlayerSettingsCS2/releases/download/0.9.4/PlayerSettings.zip",
         "6d6645f728dbe07ca37264ab55f228ab4dcb3740cba02c52fbb27ef15faed0ac", ""),
     "CS2-AdvancedAdmin 2.0 preview": (
-        "https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/edf0493447a7b499d124564cf5f34bb222b2477a/dist/CS2-AdvancedAdmin-preview.zip",
-        "ddd7ca38aff9226147f3c0dc42df8281020ab33968710d80040a41d53a5ed3b4", ""),
+        "https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/e7205b04bef8135036a7e66eb0638634549e4705/dist/CS2-AdvancedAdmin-preview.zip",
+        "af0c6c1e52e96312e6bea83eac20ad73205f8015348f362e9f0e6986eef6f6f3", ""),
 }
 OPTIONS = list(PACKAGES) + ["Register Metamod in gameinfo.gi", "Mount Panorama / " + ITEM, "Keep timers active on empty servers"]
 

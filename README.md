@@ -22,7 +22,7 @@ Stop the intended CS2 instance and its watchdog. Back up the server and database
 
 Choose **Recommended**, review the server path, downloads and changes, then type **INSTALL**. The installer preserves other Workshop IDs, sets `sv_hibernate_when_empty 0` for admin timers and checks for incompatible binaries. It leaves admin assignments unchanged. Start CS2, check `css_aa_status` in the server console and open `!admin` in game.
 
-[Manual installation and migration guide (DE)](MANUAL.md) · [Server ZIP](https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/edf0493447a7b499d124564cf5f34bb222b2477a/dist/CS2-AdvancedAdmin-preview.zip) · [Workshop item 3861642963](https://steamcommunity.com/sharedfiles/filedetails/?id=3861642963)
+[Manual installation and migration guide (DE)](MANUAL.md) · [Server ZIP](https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/e7205b04bef8135036a7e66eb0638634549e4705/dist/CS2-AdvancedAdmin-preview.zip) · [Workshop item 3861642963](https://steamcommunity.com/sharedfiles/filedetails/?id=3861642963)
 
 This is the 2.0 preview. The full core replaces all menus. The standalone bot module keeps its host’s UI. Existing classic releases do not include Panorama.
 
