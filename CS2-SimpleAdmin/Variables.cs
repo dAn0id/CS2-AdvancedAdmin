@@ -1,6 +1,5 @@
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Core.Capabilities;
-using CounterStrikeSharp.API.Modules.Memory.DynamicFunctions;
 using CS2_SimpleAdmin.Models;
 using CS2_SimpleAdminApi;
 using Microsoft.Extensions.Localization;
@@ -56,13 +55,6 @@ public partial class CS2_SimpleAdmin
 
     // Logger
     internal static ILogger? _logger;
-
-    // Memory Function (Game-related)
-    private static MemoryFunctionVoid<CBasePlayerController, CCSPlayerPawn, bool, bool>?
-        _cBasePlayerControllerSetPawnFunc;
-
-    // Menu API and Capabilities
-
 
     // Shared API
     internal static Api.CS2_SimpleAdminApi? SimpleAdminApi { get; private set; }

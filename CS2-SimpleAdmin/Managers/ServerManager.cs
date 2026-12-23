@@ -7,7 +7,6 @@ namespace CS2_SimpleAdmin.Managers;
 
 public class ServerManager
 {
-    private int _getIpTryCount;
 
     /// <summary>
     /// Checks whether the server setting <c>sv_hibernate_when_empty</c> is enabled.
@@ -23,8 +22,7 @@ public class ServerManager
     }
     
     /// <summary>
-    /// Initiates the asynchronous process to load server data such as IP address, port, hostname, and RCON password.
-    /// Handles retry attempts if IP address is not immediately available.
+    /// Initiates the asynchronous process to load server data such as IP address, port, and hostname.
     /// Updates or inserts the server record in the database accordingly.
     /// After loading, triggers admin reload and cache initialization.
     /// Also optionally sends plugin usage metrics if enabled in configuration.
@@ -35,45 +33,37 @@ public class ServerManager
         {
             if (CS2_SimpleAdmin.ServerLoaded || CS2_SimpleAdmin.DatabaseProvider == null) return;
 
-            // Optimization: Get server IP once and reuse
-            var serverIp = Helper.GetServerIp();
-            var isInvalidIp = string.IsNullOrEmpty(serverIp) || serverIp.StartsWith("0.0.0");
-
-            // Check if we've exceeded retry limit with invalid IP
-            if (_getIpTryCount > 32 && isInvalidIp)
+            // Never call engine vtable slots. Explicit identity wins for NAT and shared databases.
+            var config = CS2_SimpleAdmin.Instance.Config;
+            var ipAddress = config.ServerIp?.Trim();
+            if (string.IsNullOrEmpty(ipAddress))
             {
-                CS2_SimpleAdmin._logger?.LogError("Unable to load server data - can't fetch ip address!");
-                CS2_SimpleAdmin.Instance.ReloadAdmins(null); // still load global admins
+                ipAddress = ConVar.Find("ip")?.StringValue;
+                if (string.IsNullOrWhiteSpace(ipAddress) || ipAddress is "0.0.0.0" or "::" or "localhost")
+                {
+                    if (config.DatabaseConfig.DatabaseType.Contains("sqlite", StringComparison.OrdinalIgnoreCase))
+                        ipAddress = "127.0.0.1";
+                    else
+                        ipAddress = null;
+                }
+            }
+            if (!System.Net.IPAddress.TryParse(ipAddress, out var addressIp) ||
+                addressIp.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork ||
+                addressIp.Equals(System.Net.IPAddress.Any))
+            {
+                CS2_SimpleAdmin._logger?.LogError("Set ServerIp to the IPv4 address used by sa_servers. Only global admins will be loaded.");
+                CS2_SimpleAdmin.Instance.ReloadAdmins(null);
                 _ = CS2_SimpleAdmin.PlayerManager.LoadRenamedPlayers();
                 return;
             }
+            ipAddress = addressIp.ToString();
 
-            // Optimization: Cache ConVar lookups
-            var ipConVar = ConVar.Find("ip");
-            var ipAddress = ipConVar?.StringValue;
-
-            // Use Helper IP if ConVar IP is invalid
-            if (string.IsNullOrEmpty(ipAddress) || ipAddress.StartsWith("0.0.0"))
-            {
-                ipAddress = serverIp;
-
-                // Retry if still invalid and under retry limit
-                if (_getIpTryCount <= 32 && isInvalidIp)
-                {
-                    _getIpTryCount++;
-                    LoadServerData();
-                    return;
-                }
-            }
-
-            // Optimization: Cache remaining ConVar lookups
+            // Cache remaining ConVar lookups
             var hostportConVar = ConVar.Find("hostport");
             var hostnameConVar = ConVar.Find("hostname");
-            var rconPasswordConVar = ConVar.Find("rcon_password");
 
             var address = $"{ipAddress}:{hostportConVar?.GetPrimitiveValue<int>()}";
             var hostname = hostnameConVar?.StringValue ?? CS2_SimpleAdmin._localizer?["sa_unknown"] ?? "Unknown";
-            var rconPassword = rconPasswordConVar?.StringValue ?? "";
             CS2_SimpleAdmin.IpAddress = address;
             
             Task.Run(async () =>
@@ -88,8 +78,8 @@ public class ServerManager
                     if (serverId == null)
                     {
                         await connection.ExecuteAsync(
-                            "INSERT INTO sa_servers (address, hostname, rcon_password) VALUES (@address, @hostname, @rconPassword)",
-                            new { address, hostname, rconPassword });
+                            "INSERT INTO sa_servers (address, hostname) VALUES (@address, @hostname)",
+                            new { address, hostname });
 
                         serverId = await connection.ExecuteScalarAsync<int>(
                             "SELECT id FROM sa_servers WHERE address = @address",
@@ -98,8 +88,8 @@ public class ServerManager
                     else
                     {
                         await connection.ExecuteAsync(
-                            "UPDATE sa_servers SET hostname = @hostname, rcon_password = @rconPassword WHERE address = @address",
-                            new { address, hostname, rconPassword });
+                            "UPDATE sa_servers SET hostname = @hostname WHERE address = @address",
+                            new { address, hostname });
                     }
 
                     CS2_SimpleAdmin.ServerId = serverId;

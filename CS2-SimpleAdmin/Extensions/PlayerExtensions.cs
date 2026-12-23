@@ -224,27 +224,10 @@ public static class PlayerExtensions
     {
         newName ??= CS2_SimpleAdmin._localizer?["sa_unknown"] ?? "Unknown";
 
-        if (controller != null)
-        {
-            var playerName = new SchemaString<CBasePlayerController>(controller, "m_iszPlayerName");
-            playerName.Set(newName + " ");
-
-            CS2_SimpleAdmin.Instance.AddTimer(0.25f, () =>
-            {
-                Utilities.SetStateChanged(controller, "CCSPlayerController", "m_szClan");
-                Utilities.SetStateChanged(controller, "CBasePlayerController", "m_iszPlayerName");
-            });
-
-            CS2_SimpleAdmin.Instance.AddTimer(0.3f, () =>
-            {
-                playerName.Set(newName);
-            });
-        }
-
-        CS2_SimpleAdmin.Instance.AddTimer(0.4f, () =>
-        {
-            if (controller != null) Utilities.SetStateChanged(controller, "CBasePlayerController", "m_iszPlayerName");
-        });
+        if (controller is not { IsValid: true }) return;
+        // The CSS property setter owns the native field and its size.
+        controller.PlayerName = newName;
+        Utilities.SetStateChanged(controller, "CBasePlayerController", "m_iszPlayerName");
     }
 
     /// <summary>

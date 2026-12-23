@@ -248,6 +248,8 @@ public class CS2_SimpleAdminConfig : BasePluginConfig
 {
     [JsonPropertyName("ConfigVersion")] public override int Version { get; set; } = 25;
 
+    [JsonPropertyName("ServerIp")] public string ServerIp { get; set; } = "";
+
     [JsonPropertyName("DatabaseConfig")] 
     public DatabaseConfig DatabaseConfig { get; set; } = new();
  
@@ -255,10 +257,10 @@ public class CS2_SimpleAdminConfig : BasePluginConfig
     public OtherSettings OtherSettings { get; set; } = new();
 
     [JsonPropertyName("EnableMetrics")]
-    public bool EnableMetrics { get; set; } = true;
+    public bool EnableMetrics { get; set; } = false;
 
     [JsonPropertyName("EnableUpdateCheck")]
-    public bool EnableUpdateCheck { get; set; } = true;
+    public bool EnableUpdateCheck { get; set; } = false;
 
     [JsonPropertyName("Timezone")]
     public string Timezone { get; set; } = "UTC";

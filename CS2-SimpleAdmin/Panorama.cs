@@ -49,6 +49,13 @@ internal static class Panorama
         plugin.RegisterListener<Listeners.OnClientDisconnect>(Forget);
         plugin.RegisterListener<Listeners.OnMapEnd>(Reset);
         plugin.AddTimer(1f, Tick, TimerFlags.REPEAT);
+        plugin.AddCommand("css_aa_status", "Panorama diagnostics (server console)", (p, cmd) =>
+        {
+            if (p != null) return;
+            cmd.ReplyToCommand($"[CS2-AdvancedAdmin] {plugin.ModuleVersion} | CSS {typeof(BasePlugin).Assembly.GetName().Version} | " +
+                $"Server ready: {CS2_SimpleAdmin.ServerLoaded} | HUD: {(layout is { IsValid: true } ? "spawned" : "idle")} | " +
+                $"Open views: {views.Count} | Workshop: 3861642963");
+        });
         plugin.AddCommand("css_adminclose", "Release the Panorama cursor", (p, _) => { if (p != null) Close(p); });
     }
 

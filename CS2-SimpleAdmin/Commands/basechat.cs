@@ -2,7 +2,6 @@
 using CounterStrikeSharp.API.Core.Translations;
 using CounterStrikeSharp.API.Modules.Admin;
 using CounterStrikeSharp.API.Modules.Commands;
-using CounterStrikeSharp.API.Modules.Memory;
 using CounterStrikeSharp.API.Modules.Utils;
 using System.Text;
 using CounterStrikeSharp.API.Modules.Entities;
@@ -145,9 +144,8 @@ public partial class CS2_SimpleAdmin
 
         Helper.LogCommand(caller, command);
 
-        VirtualFunctions.ClientPrintAll(
-            HudDestination.Alert,
-            utf8String.ReplaceColorTags(),
-            0, 0, 0, 0, 0);
+        var message = utf8String.ReplaceColorTags();
+        foreach (var player in Helper.GetValidPlayers())
+            if (!player.IsBot) player.PrintToCenterAlert(message);
     }
 }

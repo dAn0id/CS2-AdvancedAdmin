@@ -5,7 +5,6 @@ using CounterStrikeSharp.API.Modules.Admin;
 using CounterStrikeSharp.API.Modules.Commands;
 using CounterStrikeSharp.API.Modules.Cvars;
 using CounterStrikeSharp.API.Modules.Entities;
-using CounterStrikeSharp.API.Modules.Memory;
 using CounterStrikeSharp.API.Modules.Menu;
 using CounterStrikeSharp.API.ValveConstants.Protobuf;
 using CS2_SimpleAdminApi;
@@ -13,8 +12,6 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 using System.Runtime.Serialization;
 using System.Text;
 using System.Text.Json;
@@ -31,10 +28,6 @@ internal static class Helper
 {
     private static readonly string AssemblyName = Assembly.GetExecutingAssembly().GetName().Name ?? "";
     private static readonly string CfgPath = $"{Server.GameDirectory}/csgo/addons/counterstrikesharp/configs/plugins/{AssemblyName}/{AssemblyName}.json";
-
-    private delegate nint CNetworkSystemUpdatePublicIp(nint a1);
-
-    private static CNetworkSystemUpdatePublicIp? _networkSystemUpdatePublicIp;
 
     public static bool IsDebugBuild
     {
@@ -837,31 +830,6 @@ internal static class Helper
     public static string CenterMessage(string message) =>
         $"⠀⠀⠀⠀⠀⠀⠀⠀{message}⠀⠀⠀⠀⠀⠀⠀⠀";
 
-    public static string GetServerIp()
-    {
-        var networkSystem = NativeAPI.GetValveInterface(0, "NetworkSystemVersion001");
-
-        unsafe
-        {
-            if (_networkSystemUpdatePublicIp == null)
-            {
-                var funcPtr = *(nint*)(*(nint*)(networkSystem) + 256);
-                _networkSystemUpdatePublicIp = Marshal.GetDelegateForFunctionPointer<CNetworkSystemUpdatePublicIp>(funcPtr);
-            }
-            /*
-			struct netadr_t
-			{
-			   uint32_t type
-			   uint8_t ip[4]
-			   uint16_t port
-			}
-			*/
-            // + 4 to skip type, because the size of uint32_t is 4 bytes
-            var ipBytes = (byte*)(_networkSystemUpdatePublicIp(networkSystem) + 4);
-            // port is always 0, use the one from convar "hostport"
-            return $"{ipBytes[0]}.{ipBytes[1]}.{ipBytes[2]}.{ipBytes[3]}";
-        }
-    }
 
     public static void UpdateConfig(BasePluginConfig config)
     {
@@ -933,7 +901,7 @@ public static class PluginInfo
     internal static async Task CheckVersion(string localVersion, ILogger logger)
     {
         ShowAd(localVersion);
-        const string versionUrl = "https://raw.githubusercontent.com/daffyyyy/CS2-SimpleAdmin/main/CS2-SimpleAdmin/VERSION";
+        const string versionUrl = "https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/main/CS2-SimpleAdmin/VERSION";
         var client = CS2_SimpleAdmin.HttpClient;
         client.Timeout = TimeSpan.FromSeconds(3);
         
@@ -989,28 +957,6 @@ public static class PluginInfo
         Console.WriteLine("				>> Version: " + moduleVersion);
         Console.WriteLine("		>> GitHub: https://github.com/daffyyyy/CS2-SimpleAdmin");
         Console.WriteLine(" ");
-    }
-}
-
-public class SchemaString<TSchemaClass>(TSchemaClass instance, string member)
-    : NativeObject(Schema.GetSchemaValue<nint>(instance.Handle, typeof(TSchemaClass).Name, member))
-    where TSchemaClass : NativeObject
-{
-    public unsafe void Set(string str)
-    {
-        var bytes = GetStringBytes(str);
-
-        for (var i = 0; i < bytes.Length; i++)
-        {
-            Unsafe.Write((void*)(Handle.ToInt64() + i), bytes[i]);
-        }
-
-        Unsafe.Write((void*)(Handle.ToInt64() + bytes.Length), 0);
-    }
-
-    private static byte[] GetStringBytes(string str)
-    {
-        return Encoding.UTF8.GetBytes(str);
     }
 }
 
