@@ -49,6 +49,15 @@ internal static class Panorama
         plugin.RegisterListener<Listeners.OnClientDisconnect>(Forget);
         plugin.RegisterListener<Listeners.OnMapEnd>(Reset);
         plugin.AddTimer(1f, Tick, TimerFlags.REPEAT);
+        // Report transitions only. The installer doctor can read the server log without RCON.
+        string? lastHealth = null;
+        plugin.AddTimer(5f, () =>
+        {
+            var health = $"ready={CS2_SimpleAdmin.ServerLoaded} hud={(layout == null ? "idle" : layout.IsValid ? "spawned" : "invalid")}";
+            if (health == lastHealth) return;
+            plugin.Logger.LogInformation("AdvancedAdmin health pid={Pid} {Health}", Environment.ProcessId, health);
+            lastHealth = health;
+        }, TimerFlags.REPEAT);
         plugin.AddCommand("css_aa_status", "Panorama diagnostics (server console)", (p, cmd) =>
         {
             if (p != null) return;
