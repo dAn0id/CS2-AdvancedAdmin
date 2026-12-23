@@ -544,6 +544,28 @@ def tail(path):
         return stream.read().decode("utf-8", "replace")
 
 
+def loader_ok(output):
+    pending = set()
+    for line in output.splitlines():
+        if re.search(r"Failed to lookup (?:the )?(?:signature|vtable)|Failed to load (?:plugin|addon)", line, re.I):
+            return False
+        if "[MultiAddonManager]" not in line:
+            continue
+        failed = re.search(r"Addon download for (\d+) failed to start", line)
+        retry = re.search(r"Addon download started for (\d+)|Addon (\d+) downloaded successfully", line)
+        if failed:
+            pending.add(failed[1])
+        elif retry:
+            pending.discard(retry[1] or retry[2])
+        elif re.search("failed|panic", line, re.I):
+            return False
+    return not pending
+
+
+def navigation_icons(index):
+    return all(b"\0" + icon + b"\0" in index for icon in (b"back", b"home"))
+
+
 def mounted(output):
     return bool(re.search(r"(?m)^\[MultiAddonManager\] Adding search path: .*/" + ITEM +
                           r"(?:/" + ITEM + r"(?:_dir)?\.vpk)?[ \t\r]*$", output))
@@ -573,7 +595,10 @@ def doctor(game, profile=None, console=None):
     folder = Path(CS2_BINARY).parent / "steamapps/workshop/content/730" / ITEM
     directory = safe(game, folder / (ITEM + "_dir.vpk"))
     content = safe(game, folder / (ITEM + "_000.vpk"))
-    checks.append((directory.is_file() and b"advanced_admin" in directory.read_bytes()
+    index = directory.read_bytes() if directory.is_file() else b""
+    if index and not navigation_icons(index):
+        print("WARN  Workshop item lacks navigation icons. Check the version delivered by Steam.")
+    checks.append((b"advanced_admin" in index
                    and content.is_file() and content.stat().st_size > 0, "Panorama Workshop VPKs " + ITEM))
     pid = dict(running_games()).get(game)
     checks.append((bool(pid), "Running CS2 process"))
@@ -584,9 +609,7 @@ def doctor(game, profile=None, console=None):
         output = tail(console)
         checks.append((mounted(output),
             "Workshop mounted in supplied console log"))
-        checks.append((not re.search(r"(?im)Failed to lookup (?:the )?(?:signature|vtable)|"
-                                     r"Failed to load (?:plugin|addon)|\[MultiAddonManager\].*(?:failed|panic)", output),
-                       "No loader or signature failures in supplied console log"))
+        checks.append((loader_ok(output), "No unresolved loader or signature failures in supplied console log"))
     else:
         print("INFO  Supply --console-log FILE for engine loader and Workshop mount checks.")
     for passed, label in checks:

@@ -54,7 +54,7 @@ Local equivalent with explicit checks and paths:
 python3 -I setup.py doctor --game /srv/cs2/game --profile production --console-log /path/to/current-console.log
 ```
 
-Doctor is read-only. Exit 0 means the requested checks passed. A nonzero exit indicates a problem or insufficient evidence. It checks component files, CSS API version, configuration, Workshop files, process ID, cache and HUD status from recent CSS logs. Supplying the current console log adds mount and loader checks. Logs are bounded to 4 MiB per file. An idle HUD is expected before first use. Check `css_aa_status` in the console and open `!admin` on a real client to verify rendering.
+Doctor is read-only. Exit 0 means the required checks passed. Missing optional navigation icons produce a warning. A retried download start does not prove that Steam delivered the newest files. A nonzero exit indicates a problem or insufficient evidence. It checks component files, CSS API version, configuration, Workshop files, process ID, cache and HUD status from recent CSS logs. Supplying the current console log adds mount and loader checks. Logs are bounded to 4 MiB per file. An idle HUD is expected before first use. Check `css_aa_status` in the console and open `!admin` on a real client to verify rendering.
 
 > **Advanced Server Configuration and Bot Management for Counter-Strike 2.**  
 > Based on [daffyyyy/CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin) and its official `CS2-SimpleAdminApi`, this repository provides both a complete ready-to-deploy `CS2-AdvancedAdmin` bundle and the standalone drop-in addon **`CS2-SimpleAdmin_ServerBotManager`**.

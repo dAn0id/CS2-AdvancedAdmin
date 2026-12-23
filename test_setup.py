@@ -91,6 +91,17 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(setup.plan(self.root, self.stage, [setup.OPTIONS[7]], "development"), [Path(setup.CFG)])
         self.assertEqual((self.stage / setup.CFG).read_bytes(), b"\xef\xbb\xbf" + dev.encode())
 
+    def test_loader(self):
+        failed = "[MultiAddonManager] DownloadAddon: Addon download for 123 failed to start\n"
+        retry = "[MultiAddonManager] Addon download started for 123\n"
+        self.assertFalse(setup.loader_ok(failed))
+        self.assertFalse(setup.loader_ok(failed + retry.replace("123", "456")))
+        self.assertTrue(setup.loader_ok(failed + retry))
+        self.assertFalse(setup.loader_ok(failed + retry + "[MultiAddonManager] Addon 123 download failed"))
+        self.assertFalse(setup.loader_ok("Failed to lookup the signature for ReplyConnection"))
+        self.assertTrue(setup.navigation_icons(b"\0back\0abc\0home\0"))
+        self.assertFalse(setup.navigation_icons(b"\0fallback\0home\0"))
+
     def test_doctor(self):
         log = ("Finished loading plugin CS2-SimpleAdmin (RELEASE)\nAdmin cache initialized\n"
                "Loaded admins!\nAdvancedAdmin health pid=17 ready=True hud=idle\n")
