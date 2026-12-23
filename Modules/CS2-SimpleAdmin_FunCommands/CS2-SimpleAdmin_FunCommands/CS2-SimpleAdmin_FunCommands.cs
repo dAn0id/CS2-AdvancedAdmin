@@ -98,9 +98,17 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
     /// BEST PRACTICE: Initialize plugin after all plugins are loaded
     /// This ensures SimpleAdmin API is available
     /// </summary>
+    // Optional capability keeps this module compatible with the original SimpleAdmin core.
+    private Func<CCSPlayerController, CultureInfo>? _menuLanguage;
+
     public override void OnAllPluginsLoaded(bool hotReload)
     {
         // STEP 1: Get SimpleAdmin API using capability system
+        try
+        {
+            _menuLanguage = new PluginCapability<Func<CCSPlayerController, CultureInfo>>("advancedadmin:menu-language").Get();
+        }
+        catch (KeyNotFoundException) { _menuLanguage = null; }
         _sharedApi = _pluginCapability.Get();
         if (_sharedApi == null)
         {

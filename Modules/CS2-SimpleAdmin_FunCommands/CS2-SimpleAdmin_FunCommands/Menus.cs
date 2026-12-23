@@ -142,7 +142,7 @@ public partial class CS2_SimpleAdmin_FunCommands
     {
         // Translate title per-player based on admin's css_lang
         string translatedTitle;
-        using (new WithTemporaryCulture(admin.GetLanguage()))
+        using (new WithTemporaryCulture(_menuLanguage?.Invoke(admin) ?? admin.GetLanguage()))
         {
             translatedTitle = Localizer?["fun_menu_give_player", target.PlayerName] ?? $"Give Weapon: {target.PlayerName}";
         }
@@ -222,7 +222,7 @@ public partial class CS2_SimpleAdmin_FunCommands
     {
         // Translate title per-player based on admin's css_lang
         string translatedTitle;
-        using (new WithTemporaryCulture(admin.GetLanguage()))
+        using (new WithTemporaryCulture(_menuLanguage?.Invoke(admin) ?? admin.GetLanguage()))
         {
             translatedTitle = Localizer?["fun_menu_hp_player", target.PlayerName] ?? $"Set HP: {target.PlayerName}";
         }
@@ -239,7 +239,7 @@ public partial class CS2_SimpleAdmin_FunCommands
         {
             // Translate option label per-player
             string optionLabel;
-            using (new WithTemporaryCulture(admin.GetLanguage()))
+            using (new WithTemporaryCulture(_menuLanguage?.Invoke(admin) ?? admin.GetLanguage()))
             {
                 optionLabel = Localizer?["fun_menu_hp_value", hp] ?? $"{hp} HP";
             }
@@ -285,7 +285,7 @@ public partial class CS2_SimpleAdmin_FunCommands
     {
         // Translate title per-player based on admin's css_lang
         string translatedTitle;
-        using (new WithTemporaryCulture(admin.GetLanguage()))
+        using (new WithTemporaryCulture(_menuLanguage?.Invoke(admin) ?? admin.GetLanguage()))
         {
             translatedTitle = Localizer?["fun_menu_speed_player", target.PlayerName] ?? $"Set Speed: {target.PlayerName}";
         }
@@ -306,7 +306,7 @@ public partial class CS2_SimpleAdmin_FunCommands
         {
             // Translate option label per-player
             string optionLabel;
-            using (new WithTemporaryCulture(admin.GetLanguage()))
+            using (new WithTemporaryCulture(_menuLanguage?.Invoke(admin) ?? admin.GetLanguage()))
             {
                 optionLabel = Localizer?["fun_menu_speed_value", display] ?? $"Speed {display}";
             }
@@ -354,7 +354,7 @@ public partial class CS2_SimpleAdmin_FunCommands
     {
         // Translate title per-player based on admin's css_lang
         string translatedTitle;
-        using (new WithTemporaryCulture(admin.GetLanguage()))
+        using (new WithTemporaryCulture(_menuLanguage?.Invoke(admin) ?? admin.GetLanguage()))
         {
             translatedTitle = Localizer?["fun_menu_gravity_player", target.PlayerName] ?? $"Set Gravity: {target.PlayerName}";
         }
@@ -410,7 +410,7 @@ public partial class CS2_SimpleAdmin_FunCommands
     {
         // Translate title per-player based on admin's css_lang
         string translatedTitle;
-        using (new WithTemporaryCulture(admin.GetLanguage()))
+        using (new WithTemporaryCulture(_menuLanguage?.Invoke(admin) ?? admin.GetLanguage()))
         {
             translatedTitle = Localizer?["fun_menu_money_player", target.PlayerName] ?? $"Set Money: {target.PlayerName}";
         }
@@ -459,7 +459,7 @@ public partial class CS2_SimpleAdmin_FunCommands
     {
         // Translate title per-player based on admin's css_lang
         string translatedTitle;
-        using (new WithTemporaryCulture(admin.GetLanguage()))
+        using (new WithTemporaryCulture(_menuLanguage?.Invoke(admin) ?? admin.GetLanguage()))
         {
             translatedTitle = Localizer?["fun_menu_resize_player", target.PlayerName] ?? $"Resize: {target.PlayerName}";
         }

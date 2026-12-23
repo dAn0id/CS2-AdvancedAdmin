@@ -34,6 +34,7 @@ class CompatibilityTests(unittest.TestCase):
                       for lang in ("de", "en")]
             if not module:
                 self.assertEqual(de["sa_menu_back"], "Zurück")
+                self.assertEqual(en["sa_menu_back"], "Go back")
             self.assertFalse(en.keys() - de.keys())
             for key, label in en.items():
                 with self.subTest(key=key):

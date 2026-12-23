@@ -32,7 +32,7 @@ internal static class Panorama
     {
         public readonly ulong Owner = player.SteamID;
         public readonly PanoramaMenu Menu = menu;
-        public readonly bool German = player.GetLanguage().TwoLetterISOLanguageName == "de";
+        public readonly bool German = Menus.MenuText.Language(player).TwoLetterISOLanguageName == "de";
         public int Page;
         public int Pages => PanoramaPage.Count(Menu.MenuOptions.Count);
         public float Next = Server.CurrentTime + .18f;
@@ -213,7 +213,7 @@ internal static class Panorama
             "server" => "SERVER",
             _ => "ADVANCED ADMIN"
         });
-        Set("aaBackText", Menus.MenuText.For(p, "sa_menu_back", v.T("Back", "Zurück")));
+        Set("aaBackText", Menus.MenuText.For(p, "sa_menu_back", v.T("Go back", "Zurück")));
         Set("aaHomeText", v.T("Overview", "Übersicht"));
         Set("aaPage", $"{v.Page + 1}   /   {v.Pages}");
         Set("aaEmpty", v.T("No entries available", "Keine Einträge verfügbar"));

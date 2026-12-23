@@ -79,7 +79,7 @@ public abstract class BasicMenu
         {
             var localizer = CS2_SimpleAdmin._localizer;
             string localizedTitle;
-            using (new WithTemporaryCulture(admin.GetLanguage()))
+            using (new WithTemporaryCulture(MenuText.Language(admin)))
             {
                 localizedTitle = $"{localizer?["sa_slap"] ?? "Slap"}: {target.PlayerName}";
             }
@@ -400,7 +400,7 @@ public abstract class BasicMenu
 
             // Localize title for admin's language
             string localizedTitle;
-            using (new WithTemporaryCulture(admin.GetLanguage()))
+            using (new WithTemporaryCulture(MenuText.Language(admin)))
             {
                 localizedTitle = $"{localizer?["sa_team_force"] ?? "Force Team"}: {target.PlayerName}";
             }
@@ -409,7 +409,7 @@ public abstract class BasicMenu
 
             // Localize team options for admin's language
             string ctName, tName, swapName, specName;
-            using (new WithTemporaryCulture(admin.GetLanguage()))
+            using (new WithTemporaryCulture(MenuText.Language(admin)))
             {
                 ctName = localizer?["sa_team_ct"] ?? "CT";
                 tName = localizer?["sa_team_t"] ?? "T";
@@ -577,7 +577,7 @@ public abstract class BasicMenu
 
             // Localize title for admin's language
             string localizedTitle;
-            using (new WithTemporaryCulture(admin.GetLanguage()))
+            using (new WithTemporaryCulture(MenuText.Language(admin)))
             {
                 localizedTitle = $"{localizer?["sa_admin_add"] ?? "Add Admin"}: {target.PlayerName}";
             }
@@ -675,7 +675,7 @@ public abstract class BasicMenu
 
             // Localize title for admin's language
             string localizedAction, durationText;
-            using (new WithTemporaryCulture(admin.GetLanguage()))
+            using (new WithTemporaryCulture(MenuText.Language(admin)))
             {
                 localizedAction = localizer?[actionKey] ?? actionName;
                 durationText = localizer?["sa_duration"] ?? "Duration";
@@ -720,7 +720,7 @@ public abstract class BasicMenu
 
             // Localize title for admin's language
             string localizedAction, reasonText;
-            using (new WithTemporaryCulture(admin.GetLanguage()))
+            using (new WithTemporaryCulture(MenuText.Language(admin)))
             {
                 localizedAction = localizer?[actionKey] ?? actionName;
                 reasonText = localizer?["sa_reason"] ?? "Reason";

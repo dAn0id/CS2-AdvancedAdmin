@@ -153,7 +153,7 @@ public class MenuManager
             // Get localized category name for this player
             // If category has a module localizer, use it; otherwise use main plugin localizer
             string localizedCategoryName;
-            using (new WithTemporaryCulture(player.GetLanguage()))
+            using (new WithTemporaryCulture(MenuText.Language(player)))
             {
                 if (category.ModuleLocalizer != null)
                 {
@@ -187,7 +187,7 @@ public class MenuManager
         // Get localized category name for this player
         // If category has a module localizer, use it; otherwise use main plugin localizer
         string localizedCategoryName;
-        using (new WithTemporaryCulture(player.GetLanguage()))
+        using (new WithTemporaryCulture(MenuText.Language(player)))
         {
             if (category.ModuleLocalizer != null)
             {
@@ -219,7 +219,7 @@ public class MenuManager
             // Get localized menu name for this player
             // If menu has its own localizer, use it; otherwise use category or main plugin localizer
             string localizedMenuName;
-            using (new WithTemporaryCulture(player.GetLanguage()))
+            using (new WithTemporaryCulture(MenuText.Language(player)))
             {
                 if (category.MenuLocalizers.TryGetValue(menuId, out var menuLocalizer))
                 {

@@ -56,6 +56,9 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
             
         }
 
+        Capabilities.RegisterPluginCapability(
+            new PluginCapability<Func<CCSPlayerController, System.Globalization.CultureInfo>>("advancedadmin:menu-language"),
+            () => MenuText.Language);
         SimpleAdminApi = new Api.CS2_SimpleAdminApi();
         Capabilities.RegisterPluginCapability(ICS2_SimpleAdminApi.PluginCapability, () => SimpleAdminApi);
 

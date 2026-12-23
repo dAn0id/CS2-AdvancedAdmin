@@ -75,7 +75,7 @@ public class MenuBuilder
     {
         if (_player != null && _localizer != null)
         {
-            using (new WithTemporaryCulture(_player.GetLanguage()))
+            using (new WithTemporaryCulture(MenuText.Language(_player)))
             {
                 return _localizer[_title];
             }
@@ -111,7 +111,7 @@ public class MenuBuilder
     {
         if (option.IsTranslationKey && _player != null && _localizer != null)
         {
-            using (new WithTemporaryCulture(_player.GetLanguage()))
+            using (new WithTemporaryCulture(MenuText.Language(_player)))
             {
                 return _localizer[option.Name];
             }

@@ -119,6 +119,8 @@ public class CustomServerCommandData
 
 public class MenuConfig
 {
+    // Optional SteamID64 -> menu language. Empty by default so css_lang remains authoritative.
+    public Dictionary<string, string> PlayerLanguages { get; set; } = new();
 
     [JsonPropertyName("Durations")]
     public DurationItem[] Durations { get; set; } =

@@ -344,7 +344,7 @@ public class CS2_SimpleAdminApi : ICS2_SimpleAdminApi
             // Check if this specific menu has a localizer
             if (category.MenuLocalizers.TryGetValue(context.MenuId, out var menuLocalizer))
             {
-                using (new WithTemporaryCulture(player.GetLanguage()))
+                using (new WithTemporaryCulture(MenuText.Language(player)))
                 {
                     title = menuLocalizer[context.MenuTitle] ?? context.MenuTitle;
                 }
@@ -352,7 +352,7 @@ public class CS2_SimpleAdminApi : ICS2_SimpleAdminApi
             // Fallback to category localizer
             else if (category.ModuleLocalizer != null)
             {
-                using (new WithTemporaryCulture(player.GetLanguage()))
+                using (new WithTemporaryCulture(MenuText.Language(player)))
                 {
                     title = category.ModuleLocalizer[context.MenuTitle] ?? context.MenuTitle;
                 }
@@ -402,7 +402,7 @@ public class CS2_SimpleAdminApi : ICS2_SimpleAdminApi
             // Check if this specific menu has a localizer
             if (category.MenuLocalizers.TryGetValue(context.MenuId, out var menuLocalizer))
             {
-                using (new WithTemporaryCulture(admin.GetLanguage()))
+                using (new WithTemporaryCulture(MenuText.Language(admin)))
                 {
                     title = menuLocalizer[context.MenuTitle] ?? context.MenuTitle;
                 }
@@ -410,7 +410,7 @@ public class CS2_SimpleAdminApi : ICS2_SimpleAdminApi
             // Fallback to category localizer
             else if (category.ModuleLocalizer != null)
             {
-                using (new WithTemporaryCulture(admin.GetLanguage()))
+                using (new WithTemporaryCulture(MenuText.Language(admin)))
                 {
                     title = category.ModuleLocalizer[context.MenuTitle] ?? context.MenuTitle;
                 }

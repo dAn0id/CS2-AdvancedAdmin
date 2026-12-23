@@ -57,6 +57,8 @@ Bestehende Rechte in `addons/counterstrikesharp/configs/admins.json` bleiben erh
 }
 ```
 
+Die Menüs folgen standardmäßig der CounterStrikeSharp-Sprache (`css_lang de` in der Spielkonsole). Die CS2-Sprache allein bestimmt diese Einstellung nicht. Unter `MenuConfig` in `CS2-SimpleAdmin.json` kannst du für einzelne Admins optional `"PlayerLanguages": { "STEAMID64": "de" }` setzen. Ersetze den Platzhalter durch die SteamID64. Unterstützt werden `de` und `en`. Entferne den Eintrag, um wieder der CounterStrikeSharp-Sprache zu folgen. WCS2 und die globale Serversprache bleiben unverändert.
+
 Die Modulberechtigungen und Presets findest du in `CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager.json`. Starte nach Änderungen neu.
 
 ## Funktionsprüfung und Engine-Updates

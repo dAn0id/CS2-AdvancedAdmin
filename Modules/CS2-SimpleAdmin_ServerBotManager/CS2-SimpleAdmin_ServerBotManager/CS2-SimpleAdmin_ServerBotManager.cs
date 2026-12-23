@@ -38,8 +38,16 @@ public partial class CS2_SimpleAdmin_ServerBotManager : BasePlugin, IPluginConfi
         Config = config;
     }
 
+    // Optional capability keeps this module compatible with the original SimpleAdmin core.
+    private Func<CCSPlayerController, CultureInfo>? _menuLanguage;
+
     public override void OnAllPluginsLoaded(bool hotReload)
     {
+        try
+        {
+            _menuLanguage = new PluginCapability<Func<CCSPlayerController, CultureInfo>>("advancedadmin:menu-language").Get();
+        }
+        catch (KeyNotFoundException) { _menuLanguage = null; }
         _sharedApi = _pluginCapability.Get();
         if (_sharedApi == null)
         {
@@ -233,7 +241,7 @@ public partial class CS2_SimpleAdmin_ServerBotManager : BasePlugin, IPluginConfi
 
         if (player != null && player.IsValid)
         {
-            using (new WithTemporaryCulture(player.GetLanguage()))
+            using (new WithTemporaryCulture(_menuLanguage?.Invoke(player) ?? player.GetLanguage()))
             {
                 return args.Length > 0 ? Localizer[key, args] : Localizer[key];
             }
