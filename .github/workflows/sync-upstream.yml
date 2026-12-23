@@ -76,6 +76,11 @@ jobs:
               exit 0
             fi
 
+            # Check the merged tree without executing code from the upstream branch.
+            if git grep -nE 'GameData[.]Get(Signature|Offset)|MemoryFunction|GetValveInterface|Unsafe[.]Write|VirtualFunctions[.]|GetDelegateForFunctionPointer' -- '*.cs'; then
+              echo "::error::Engine-dependent code detected. Review this update before merging."
+              exit 1
+            fi
             git push origin main
             echo "MERGED=true" >> "$GITHUB_OUTPUT"
             echo "Successfully auto-merged ${NEW_COMMITS} upstream commit(s) into main."
