@@ -57,9 +57,9 @@ PACKAGES = {
     "PlayerSettings 0.9.4": (
         GH + "NickFox007/PlayerSettingsCS2/releases/download/0.9.4/PlayerSettings.zip",
         "6d6645f728dbe07ca37264ab55f228ab4dcb3740cba02c52fbb27ef15faed0ac", ""),
-    "CS2-AdvancedAdmin 2.0 preview": (
-        "https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/c02e8abfdb98306c0dc58fe46833cdb8be80e073/dist/CS2-AdvancedAdmin-preview.zip",
-        "9d314178d316547581d84ae6e4a8c3449e66f5de9ff392969723c3d49b0bf6da", ""),
+    "CS2-AdvancedAdmin 2.0.0": (
+        "https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/3e6f3a947bab034d6d7bd8fd2f5784b89ebe21f4/dist/CS2-AdvancedAdmin-2.0.0.zip",
+        "7b8fda9dba55048ac49a230b9daed2d95b995a8b4ec4c9ed93e8ac819c12278c", ""),
 }
 OPTIONS = list(PACKAGES) + ["Register Metamod in gameinfo.gi", "Mount Panorama / " + ITEM, "Keep timers active on empty servers"]
 
@@ -478,6 +478,123 @@ def timers(text):
     return text[:line.start()] + value[1] + "0" + value[3] + text[line.end():]
 
 
+PROFILES = {
+    "preserve": {},
+    **{name: {
+        "mm_extra_addons_timeout": 15,
+        "mm_addon_connection_timeout": 60,
+        "mm_addon_mount_download": 1,
+        "mm_cache_clients_with_addons": int(name == "production"),
+        "mm_cache_clients_duration": 3600 if name == "production" else 0,
+        "mm_block_disconnect_messages": 1,
+        "mm_addon_debug": int(name == "development"),
+    } for name in ("production", "development")},
+}
+
+
+def configure(text, profile):
+    if profile != "preserve" and any(";" in line.split("//", 1)[0] for line in text.splitlines()):
+        raise ValueError(f"Review compound commands in {CFG} before applying a profile.")
+    text = workshop(text)
+    for key, value in PROFILES[profile].items():
+        lines = list(re.finditer(r'(?im)^[ \t]*"?' + key + r'\b[^\r\n]*', text))
+        if not lines:
+            nl = newline(text)
+            text += (nl if text and not text.endswith("\n") else "") + f"{key} {value}" + nl
+            continue
+        match = re.fullmatch(r'([ \t]*\w+[ \t]+)("?)[0-9]+(?:\.[0-9]+)?\2([ \t]*(?://.*)?)', lines[0][0])
+        if len(lines) != 1 or not match:
+            raise ValueError(f"Ambiguous {key} in {CFG}. Review it manually.")
+        prefix, quote, suffix = match.groups()
+        text = text[:lines[0].start()] + f"{prefix}{quote}{value}{quote}{suffix}" + text[lines[0].end():]
+    return text
+
+
+def choose_profile():
+    return list(PROFILES)[menu("Choose settings shared by ALL addons on this server", [
+        "Preserve     Keep settings, register the Panorama item only",
+        "Production   Download on mount, cache clients for 1 hour, debug off",
+        "Development  Download on mount, no client cache, debug on",
+    ], "MULTIADDONMANAGER")]
+
+
+def runtime_checks(log, pid):
+    # Only use the latest plugin generation. Never echo log lines or player data.
+    marker = "Finished loading plugin CS2-SimpleAdmin ("
+    start = log.rfind(marker)
+    session = log[max(start, 0):]
+    health = re.findall(r"AdvancedAdmin health pid=(\d+) ready=(True|False) hud=(idle|spawned|invalid)", session)
+    current = health[-1] if health and health[-1][0] == str(pid) else None
+    errors = re.findall(r"(?im)^.*(?:AdvancedAdmin Panorama failed|Failed to close AdvancedAdmin|"
+                        r"Failed to (?:load|initialize) plugin .*SimpleAdmin|"
+                        r"\[(?:ERRO?R?|FAIL|FATAL|CRIT)\].*(?:SimpleAdmin|AdvancedAdmin)).*$", session)
+    return [
+        (start >= 0 and current is not None, "AdvancedAdmin loaded in this process"),
+        (current is not None and current[1] == "True", "Server ready"),
+        ("Admin cache initialized" in session and "Loaded admins!" in session, "Admin cache and permissions"),
+        (not errors, f"Admin / HUD errors in log window: {len(errors)}"),
+        (current is not None and current[2] != "invalid",
+         "Last reported HUD: " + (current[2] if current else "unknown") + " (idle until first use)"),
+    ]
+
+
+def tail(path):
+    with path.open("rb") as stream:
+        stream.seek(max(0, path.stat().st_size - 4 * 1024 * 1024))
+        return stream.read().decode("utf-8", "replace")
+
+
+def mounted(output):
+    return bool(re.search(r"(?m)^\[MultiAddonManager\] Adding search path: .*/" + ITEM +
+                          r"(?:/" + ITEM + r"(?:_dir)?\.vpk)?[ \t\r]*$", output))
+
+
+def doctor(game, profile=None, console=None):
+    import json
+    root = game / "csgo"
+    checks = []
+    for option, state in inspect(root).items():
+        name = option.split()[0] if option in PACKAGES else option
+        checks.append((state in ("Configured", "Detected"), f"{name} [{state}]"))
+    try:
+        manifest = safe(root, CSS + "api/CounterStrikeSharp.API.deps.json")
+        libs = json.loads(manifest.read_bytes())["libraries"]
+        version = next(k.split("/")[1] for k in libs if k.startswith("CounterStrikeSharp.API/"))
+        checks.append((tuple(map(int, version.split("."))) >= (1, 0, 381), "CSS API " + version))
+    except (OSError, ValueError, KeyError, TypeError, StopIteration):
+        checks.append((False, "Cannot verify CSS API >= 1.0.381"))
+    try:
+        text = safe(root, CFG).read_bytes().decode("utf-8-sig")
+        matches = [p for p in ("production", "development") if configure(text, p) == text]
+        checks.append((profile in (None, "preserve") or profile in matches,
+                       "Shared settings: " + (matches or ["custom"])[0] + " (expected " + (profile or "any") + ")"))
+    except (OSError, ValueError):
+        checks.append((False, "Review " + CFG))
+    folder = Path(CS2_BINARY).parent / "steamapps/workshop/content/730" / ITEM
+    directory = safe(game, folder / (ITEM + "_dir.vpk"))
+    content = safe(game, folder / (ITEM + "_000.vpk"))
+    checks.append((directory.is_file() and b"advanced_admin" in directory.read_bytes()
+                   and content.is_file() and content.stat().st_size > 0, "Panorama Workshop VPKs " + ITEM))
+    pid = dict(running_games()).get(game)
+    checks.append((bool(pid), "Running CS2 process"))
+    logs = sorted((root / CSS / "logs").glob("log-all*.txt"), reverse=True)
+    log = "\n".join(tail(safe(root, path.relative_to(root))) for path in reversed(logs[:2]))
+    checks.extend(runtime_checks(log, pid))
+    if console:
+        output = tail(console)
+        checks.append((mounted(output),
+            "Workshop mounted in supplied console log"))
+        checks.append((not re.search(r"(?im)Failed to lookup (?:the )?(?:signature|vtable)|"
+                                     r"Failed to load (?:plugin|addon)|\[MultiAddonManager\].*(?:failed|panic)", output),
+                       "No loader or signature failures in supplied console log"))
+    else:
+        print("INFO  Supply --console-log FILE for engine loader and Workshop mount checks.")
+    for passed, label in checks:
+        print("OK    " if passed else "FAIL  ", label)
+    print("Verify css_aa_status and !admin in game. Log checks cover the last 4 MiB per file (two latest CSS logs).")
+    return 0 if all(passed for passed, _ in checks) else 1
+
+
 def workshop(text):
     """Mount Panorama for server and clients, retaining unrelated items."""
     target = "mm_extra_addons"
@@ -526,6 +643,30 @@ REGISTRATIONS = ((OPTIONS[6], "gameinfo.gi", register), (OPTIONS[7], CFG, worksh
                  (OPTIONS[8], "cfg/server.cfg", timers))
 
 
+# Exact changed files from the last Panorama preview. Unknown installations require manual migration.
+PREVIEW = {
+    "addons/counterstrikesharp/plugins/CS2-SimpleAdmin/CS2-SimpleAdmin.dll":
+        "62ec303247ad76cde653f5cec41e3e3d6d3ba3fef667321303f3db8d168fab7d",
+    "addons/counterstrikesharp/plugins/CS2-SimpleAdmin/CS2-SimpleAdminApi.dll":
+        "002f0a1ad32f3bb1c483eee6efa73cf75b026e2ac6bfaac7fda727b3a5a4b982",
+    "addons/counterstrikesharp/plugins/CS2-SimpleAdmin_FunCommands/CS2-SimpleAdmin_FunCommands.dll":
+        "d028b3f641f6bef1b7838347ab06c0e3bbd051acf67088b5807a05bf96cd2b64",
+    "addons/counterstrikesharp/plugins/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager.dll":
+        "546430703606ad88d2179b19dd0d03eacfe6ca7a732b0ad408dd4eac23dbc28c",
+    "addons/counterstrikesharp/plugins/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdminApi.dll":
+        "002f0a1ad32f3bb1c483eee6efa73cf75b026e2ac6bfaac7fda727b3a5a4b982",
+    "addons/counterstrikesharp/plugins/CS2-SimpleAdmin_StealthModule/CS2-SimpleAdmin_StealthModule.dll":
+        "d1989dea3b4d031b76390f3a7594a47c01700c271312e6c4bbd5f909523b089a",
+    "addons/counterstrikesharp/shared/CS2-SimpleAdminApi/CS2-SimpleAdminApi.dll":
+        "002f0a1ad32f3bb1c483eee6efa73cf75b026e2ac6bfaac7fda727b3a5a4b982",
+}
+
+
+def preview_file(root, rel):
+    digest = PREVIEW.get(rel.as_posix())
+    return digest and hashlib.sha256(safe(root, rel).read_bytes()).hexdigest() == digest
+
+
 def prepare(root, stage, name, states):
     """Compare one whole package before admitting any files to the install plan."""
     candidate = stage.parent / "candidate"
@@ -555,6 +696,10 @@ def prepare(root, stage, name, states):
                     rel = existing.relative_to(root)
                     if not (candidate / rel).exists():
                         conflicts.append(rel)
+        if name == OPTIONS[5] and conflicts and not missing and all(preview_file(root, rel) for rel in conflicts):
+            print("Recognized Panorama preview. Backing up and upgrading verified binaries on confirmation.")
+            shutil.copytree(candidate, stage, dirs_exist_ok=True, copy_function=os.link)
+            return "stage"
         if conflicts and name != OPTIONS[0]:
             print(f"\n{name}: {len(conflicts)} different binaries, runtimes or loaders.")
             for rel in conflicts[:3]:
@@ -623,7 +768,7 @@ def safe(root, rel):
     return path
 
 
-def plan(root, stage, selected):
+def plan(root, stage, selected, profile="preserve"):
     edits = {}
     for option, rel, transform in REGISTRATIONS:
         if option in selected:
@@ -632,7 +777,9 @@ def plan(root, stage, selected):
             old = dest if dest.exists() else source
             data = old.read_bytes() if old.exists() else b""
             source.parent.mkdir(parents=True, exist_ok=True)
-            source.write_bytes(transform(data.decode("utf-8-sig")).encode(
+            text = data.decode("utf-8-sig")
+            updated = configure(text, profile) if rel == CFG else transform(text)
+            source.write_bytes(updated.encode(
                 "utf-8-sig" if data.startswith(b"\xef\xbb\xbf") else "utf-8"))
             edits[Path(rel)] = option
     if OPTIONS[0] in selected:
@@ -660,7 +807,7 @@ def plan(root, stage, selected):
         if dest.exists():
             if src.read_bytes() == dest.read_bytes():
                 continue
-            if rel not in edits:
+            if rel not in edits and not (OPTIONS[5] in selected and preview_file(root, rel)):
                 if dest.suffix in (".dll", ".so", ".vdf"):
                     raise ValueError(f"No server files changed. Different binary or loader at {dest}. Use Custom and skip that package.")
                 print("Keeping existing", rel)
@@ -827,6 +974,26 @@ def menu(title, labels, section="ADMIN ACCESS"):
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser(prog="setup.sh")
+    parser.add_argument("command", nargs="?", choices=["install", "doctor"], default="install")
+    parser.add_argument("--game", type=Path, help="CS2 game directory or server root")
+    parser.add_argument("--profile", choices=PROFILES, type=str.lower)
+    parser.add_argument("--console-log", type=Path, help="Current server console log for doctor")
+    args = parser.parse_args()
+    base = (args.game or Path.cwd()).expanduser().resolve()
+    if args.command == "doctor":
+        game = base / "game" if (base / "game" / CS2_BINARY).is_file() else base
+        if not (game / CS2_BINARY).is_file() or not (game / "csgo/gameinfo.gi").is_file():
+            parser.error("Pass --game /path/to/game")
+        sys.exit(doctor(game, args.profile, args.console_log))
+    if args.console_log:
+        parser.error("--console-log is only valid for doctor")
+    if args.game and not any((g / CS2_BINARY).is_file() and (g / "csgo/gameinfo.gi").is_file()
+                             for g in (base, base / "game")):
+        parser.error("Invalid --game directory")
+    os.chdir(base)
+    sys.stdin = open("/dev/tty", "r")
     if sys.platform != "linux" or platform.machine() != "x86_64":
         raise ValueError("This installer requires Linux x86-64.")
     heading(1, "Locate server")
@@ -849,12 +1016,18 @@ def main():
     if states[OPTIONS[1]] == "Detected" and not manifest.is_file():
         raise ValueError("Cannot verify the installed CounterStrikeSharp version.")
     heading(2, "Verify components")
+    profile = args.profile or choose_profile()
+    if profile != "preserve":
+        states[OPTIONS[7]] = "Needs setup"
     selected = select(states, game)
+    print("MultiAddonManager profile:", profile, "(shared by all addons)")
+    for key, value in PROFILES[profile].items():
+        print(f"  {key} {value}")
     for name, state in states.items():
         if state == "Review" or (name not in selected and state not in ("Configured", "Detected")):
             raise ValueError("Resolve missing or ambiguous component: " + name)
     if OPTIONS[5] not in selected:
-        raise ValueError("Include AdvancedAdmin to verify the installed preview.")
+        raise ValueError("Include AdvancedAdmin to verify the installed plugin.")
     print("Selected for", game, *selected, sep="\n  ")
     print("Existing plugin configuration, admins and unrelated Workshop IDs are preserved.")
     if OPTIONS[8] in selected:
@@ -869,7 +1042,7 @@ def main():
             action = prepare(root, stage, name, states) if name in PACKAGES else "stage"
             if action == "stage":
                 planned.append(name)
-        changes = plan(root, stage, planned)
+        changes = plan(root, stage, planned, profile)
         if changes:
             heading(3, "Review changes")
             if panel(game, changes=changes) is None and ask(f"Apply {len(changes)} file changes? Type INSTALL to confirm:") != "INSTALL":
@@ -894,8 +1067,7 @@ if __name__ == "__main__":
         signal.signal(signal.SIGTERM, interrupt)
         if sys.version_info < (3, 9):
             raise ValueError("Python 3.9 or later is required.")
-        with open("/dev/tty", "r") as sys.stdin:
-            main()
+        main()
     except (EOFError, KeyboardInterrupt):
         sys.exit("\nSetup cancelled.")
     except Exception as error:

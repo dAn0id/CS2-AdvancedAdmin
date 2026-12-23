@@ -42,7 +42,7 @@ class CompatibilityTests(unittest.TestCase):
                     self.assertEqual(sorted(re.findall(r"\{\d+\}", label)),
                                      sorted(re.findall(r"\{\d+\}", de[key])))
 
-    def test_preview_payload(self):
+    def test_release_payload(self):
         import hashlib
         import zipfile
         package = setup.OPTIONS[5]
@@ -66,6 +66,42 @@ class SetupTests(unittest.TestCase):
         self.root.mkdir()
         self.stage = Path(tmp.name) / "stage"
         self.stage.mkdir()
+
+    def test_profiles(self):
+        before = ('mm_extra_addons "3861001356" // WCS2\r\nmm_client_extra_addons "42"\r\n'
+                  'mm_addon_debug\t"0"  // local\r\nmm_unknown 4\r\n')
+        self.assertEqual(setup.configure(before, "preserve"), setup.workshop(before))
+        dev = setup.configure(before, "development")
+        self.assertIn('mm_extra_addons "3861001356,3861642963" // WCS2\r\n', dev)
+        self.assertIn('mm_client_extra_addons "42"\r\n', dev)
+        self.assertIn('mm_addon_debug\t"1"  // local\r\nmm_unknown 4\r\n', dev)
+        self.assertNotIn("\n", dev.replace("\r\n", ""))
+        self.assertEqual(setup.configure(dev, "development"), dev)
+        prod = setup.configure(dev, "production")
+        self.assertIn("mm_cache_clients_duration 3600", prod)
+        self.assertIn("mm_cache_clients_with_addons 1", prod)
+        self.assertIn("mm_addon_mount_download 1", prod)
+        self.assertEqual(setup.configure(prod, "development"), dev)
+        for bad in ["mm_addon_debug 1", "other 0; mm_addon_debug 1", "mm_extra_addons_timeout yes"]:
+            with self.assertRaises(ValueError):
+                setup.configure(before + bad, "production")
+        path = self.root / setup.CFG
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b"\xef\xbb\xbf" + before.encode())
+        self.assertEqual(setup.plan(self.root, self.stage, [setup.OPTIONS[7]], "development"), [Path(setup.CFG)])
+        self.assertEqual((self.stage / setup.CFG).read_bytes(), b"\xef\xbb\xbf" + dev.encode())
+
+    def test_doctor(self):
+        log = ("Finished loading plugin CS2-SimpleAdmin (RELEASE)\nAdmin cache initialized\n"
+               "Loaded admins!\nAdvancedAdmin health pid=17 ready=True hud=idle\n")
+        good = lambda data: all(ok for ok, _ in setup.runtime_checks(data, "17"))
+        self.assertTrue(good(log))
+        for key, bad in [("pid=17", "pid=18"), ("ready=True", "ready=False"), ("hud=idle", "hud=invalid")]:
+            self.assertFalse(good(log.replace(key, bad)))
+        self.assertFalse(good(log + "AdvancedAdmin Panorama failed"))
+        self.assertFalse(good(log + "Finished loading plugin CS2-SimpleAdmin (RELEASE)"))
+        self.assertTrue(setup.mounted("[MultiAddonManager] Adding search path: /730/3861642963/3861642963.vpk"))
+        self.assertFalse(setup.mounted("[MultiAddonManager] Adding search path: /730/38616429630"))
 
     def test_timers(self):
         before = 'sv_hibernate_when_empty "1" // set by admin\r\n'

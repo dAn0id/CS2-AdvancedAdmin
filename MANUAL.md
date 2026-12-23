@@ -1,20 +1,20 @@
-# CS2-AdvancedAdmin · Panorama Edition 2.0 Preview
+# CS2-AdvancedAdmin · Panorama Edition 2.0.0
 
 ## Installation über SSH
 
-Diese Anleitung gilt für Linux x86-64 mit SteamRT3. Getestet wurde die Preview mit CS2 1.42.0.2, Metamod 2.0 Build 1494, CounterStrikeSharp 1.0.381, .NET 10 und MultiAddonManager 1.7.5. Windows wurde nur als Build-Umgebung verwendet.
+Diese Anleitung gilt für Linux x86-64 mit SteamRT3. Getestet wurde die Panorama Edition mit CS2 1.42.0.2, Metamod 2.0 Build 1494, CounterStrikeSharp 1.0.381, .NET 10 und MultiAddonManager 1.7.5. Windows wurde nur als Build-Umgebung verwendet.
 
 1. Stoppe die gewünschte Instanz und deren automatische Neustarts. Sichere `game/csgo` und die Datenbank. Bei einer vorhandenen SimpleAdmin-Installation lies zuerst den Abschnitt zur Migration.
 2. Öffne eine interaktive SSH-Sitzung als Serverbesitzer und wechsle in das Serververzeichnis oder dessen Unterordner `game`. Ohne eindeutigen Pfad bietet der Assistent eine Serverauswahl an. Prüfe bei AMP immer den Port und das Instanzverzeichnis.
 3. Starte den Assistenten mit curl und installierten CA-Zertifikaten.
 
 ```sh
-(setup=$(curl -fsSL --retry 3 https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/feature/panorama-edition/setup.sh) && sh -c "$setup")
+(setup=$(curl -fsSL --retry 3 https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/main/setup.sh) && sh -c "$setup")
 ```
 
 Der Starter prüft Python ab 3.9 und bietet bei Bedarf die Installation über den Paketmanager an. Bei Start als root wechselt er nach Bestätigung zum Serverbesitzer. Der Starter prüft den SHA-256-Wert des festgelegten Python-Skripts. Der Assistent prüft die Downloads vor dem Entpacken.
 
-4. Wähle **Recommended**. Bereits erkannte Abhängigkeiten bleiben erhalten. **Custom** erlaubt die gezielte Überprüfung einzelner Pakete. Bestätige den Download mit **y** und die Änderungsliste mit **INSTALL**. Mit **Q** kannst du vorher abbrechen.
+4. Wähle das Profil und anschließend **Recommended**. **Preserve** registriert das Workshop-Item und lässt sonstige Einstellungen unverändert. **Production** und **Development** setzen die Timeouts auf 15 und 60 Sekunden, aktivieren den Download beim Einbinden und unterdrücken Loop-Shutdown-Meldungen. Production nutzt 3600 Sekunden Client-Cache ohne Debug-Ausgabe. Development deaktiviert den Cache und aktiviert Debug-Ausgaben. Die Profile gelten auch für WCS2 und alle weiteren Addons derselben Instanz. Bereits erkannte Abhängigkeiten bleiben erhalten. **Custom** erlaubt die gezielte Überprüfung einzelner Pakete. Bestätige den Download mit **y** und die Änderungsliste mit **INSTALL**. Mit **Q** kannst du vorher abbrechen.
 5. Notiere das ausgegebene Backup-Verzeichnis. Starte den Server und prüfe die unten genannten Befehle. Der Installer vergibt keine Adminrechte.
 
 ## Manuelle Installation
@@ -24,7 +24,7 @@ Alle relativen Pfade beginnen unter `game/csgo/`. Entpacke die Pakete zuerst in 
 1. Installiere [Metamod:Source 2.0](https://mms.alliedmods.net/mmsdrop/2.0/mmsource-2.0.0-git1494-linux.tar.gz). Füge in `gameinfo.gi` unter `SearchPaths` unmittelbar vor `Game csgo` einmalig die Zeile `Game csgo/addons/metamod` ein.
 2. Installiere [CounterStrikeSharp mit .NET 10](https://github.com/roflmuffin/CounterStrikeSharp/releases/tag/v1.0.381) ab Version 1.0.381. Wähle das Linux-Paket mit Runtime.
 3. Installiere [MultiAddonManager](https://github.com/Source2ZE/MultiAddonManager/releases/tag/v1.7.5) passend zur Steam-Runtime sowie [AnyBaseLib 0.9.4](https://github.com/NickFox007/AnyBaseLibCS2/releases/download/0.9.4/AnyBaseLib.zip) und [PlayerSettings 0.9.4](https://github.com/NickFox007/PlayerSettingsCS2/releases/download/0.9.4/PlayerSettings.zip). Bestehende kompatible Komponenten kannst du weiterverwenden.
-4. Lade das [Serverpaket der Preview](https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/c02e8abfdb98306c0dc58fe46833cdb8be80e073/dist/CS2-AdvancedAdmin-preview.zip) herunter. Der SHA-256-Wert ist `9d314178d316547581d84ae6e4a8c3449e66f5de9ff392969723c3d49b0bf6da`. Übernimm den Ordner `addons`. Unter `addons/counterstrikesharp/plugins` liegen Kern, ServerBotManager, FunCommands und StealthModule. Die API liegt in `shared/CS2-SimpleAdminApi`. Der Fork behält die Verzeichnisnamen von SimpleAdmin für bestehende Module bei.
+4. Lade das [Serverpaket](https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/3e6f3a947bab034d6d7bd8fd2f5784b89ebe21f4/dist/CS2-AdvancedAdmin-2.0.0.zip) herunter. Der SHA-256-Wert ist `7b8fda9dba55048ac49a230b9daed2d95b995a8b4ec4c9ed93e8ac819c12278c`. Übernimm den Ordner `addons`. Unter `addons/counterstrikesharp/plugins` liegen Kern, ServerBotManager, FunCommands und StealthModule. Die API liegt in `shared/CS2-SimpleAdminApi`. Der Fork behält die Verzeichnisnamen von SimpleAdmin für bestehende Module bei.
 5. Setze in `cfg/server.cfg` einmalig `sv_hibernate_when_empty 0`. Damit laufen die Timer für die Initialisierung auf leeren Servern. Die CPU-Last im Leerlauf kann steigen.
 6. Ergänze in `cfg/multiaddonmanager/multiaddonmanager.cfg` die ID des [Workshop-Items CS2-AdvancedAdmin](https://steamcommunity.com/sharedfiles/filedetails/?id=3861642963) in der vorhandenen Zeile `mm_extra_addons`. Entferne diese ID aus `mm_client_extra_addons`. Behalte alle anderen IDs bei.
 
@@ -67,10 +67,20 @@ Die Modulberechtigungen und Presets findest du in `CS2-SimpleAdmin_ServerBotMana
 - Verwende in der Serverkonsole `meta list`, `css_plugins list`, `mm_extra_addons` und `css_aa_status`. Nach dem Laden sollte `Server ready: True` erscheinen. `HUD: idle` ist vor dem ersten Öffnen normal.
 - Verbinde einen Client neu. Prüfe `!admin`, Vor- und Zurückblättern, ein reversibles Preset, Abbrechen einer Aktion und Schließen. `!adminclose` gibt den Cursor frei. Teste mit WCS2 zusätzlich `!wcs` und die Reihenfolge beider Menüs.
 - Fehlen Menüs, prüfe die Workshop-IDs auf Server und Client, starte CS2 nach einem Workshop-Update neu und kontrolliere `addons/counterstrikesharp/logs`. Es gibt keinen klassischen Menü-Fallback.
-- Die Preview verwendet die HUD-Schnittstelle von CounterStrikeSharp. Die Tests erkennen bekannte direkte Signaturzugriffe und feste native Bindungen im Quellcode. Sie können weder geänderte CS2-Schemata noch den Client nach einem zukünftigen Update prüfen. Bei Fehlern vor dem Produktiveinsatz zuerst die passende Framework-Version auf einem Testserver validieren.
+- Die Panorama Edition verwendet die HUD-Schnittstelle von CounterStrikeSharp. Die Tests erkennen bekannte direkte Signaturzugriffe und feste native Bindungen im Quellcode. Sie können weder geänderte CS2-Schemata noch den Client nach einem zukünftigen Update prüfen. Bei Fehlern vor dem Produktiveinsatz zuerst die passende Framework-Version auf einem Testserver validieren.
 
 ## Migration und Wiederherstellung
 
 Stoppe für einen Wechsel vom ursprünglichen SimpleAdmin den Server. Sichere den vollständigen alten Kern, die gemeinsame API, Module, Konfigurationen und insbesondere `plugins/CS2-SimpleAdmin/cs2-simpleadmin.sqlite` oder die konfigurierte Datenbank. Verschiebe die alten Plugin- und API-Verzeichnisse aus den Ladepfaden. Installiere den neuen Kern zusammen mit der passenden API. Stelle die Datenbank vor dem ersten Start aus einer Kopie wieder her und prüfe die Serveridentität. Andere Plugins können MenuManager weiterhin benötigen.
 
 Bei einem Schreibfehler versucht der Assistent, die gerade ausgeführten Dateischritte zurückzunehmen. Für eine spätere Rückkehr stoppe den Server und sichere neue Daten. Die ersetzten Dateien liegen unter `game/.advancedadmin-backup-*/` mit Pfaden relativ zu `game/csgo/`. Vergleiche `new-files.txt` mit der aktuellen Installation. Entferne nur Dateien, die seit der Installation unverändert geblieben sind und von keinem anderen Plugin benötigt werden. Stelle ersetzte Konfigurationen und bei einem Versionswechsel die zusammengehörigen alten Plugin-, API- und Datenbankstände wieder her. Laufzeitdaten und SQL-Migrationen sind vom automatischen Datei-Rollback ausgenommen.
+
+## Diagnose nach einem Update
+
+Führe im laufenden Betrieb als Serverbesitzer im Verzeichnis `game` folgenden Befehl aus.
+
+```sh
+(setup=$(curl -fsSL --retry 3 https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/main/setup.sh) && sh -c "$setup" setup.sh doctor)
+```
+
+Für eine automatische Prüfung nach dem Serverstart kann ein Update-Hook `python3 -I setup.py doctor --game /pfad/game --profile development --console-log /pfad/aktuell.log` aufrufen. Das Profil und das aktuelle Konsolenlog sind optional. Nur mit Konsolenlog prüft doctor auch das Einbinden des Workshop-Items und bekannte Ladefehler. Der Befehl liest die letzten 4 MiB je Logdatei und ändert keine Serverdateien. Exitcode 0 meldet erfolgreiche Prüfungen. Bei fehlenden Nachweisen oder Fehlern ist der Exitcode ungleich 0. Der letzte HUD-Zustand bleibt bis zum ersten Aufruf üblicherweise `idle`. Prüfe die Darstellung zusätzlich im Spiel.

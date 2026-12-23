@@ -146,7 +146,10 @@ jobs:
           body: |
             ## CS2-AdvancedAdmin v${{ needs.build.outputs.core_version }} (Server & Bot Manager v${{ needs.build.outputs.addon_version }})
 
-            Built for **CounterStrikeSharp >= 1.0.369 (.NET 10)**, based on `daffyyyy/CS2-SimpleAdmin` v${{ needs.build.outputs.core_version }}.
+            Built for **CounterStrikeSharp >= 1.0.381 (.NET 10)**, based on `daffyyyy/CS2-SimpleAdmin`.
+
+            Panorama requires MultiAddonManager, Workshop item 3861642963, AnyBaseLib and PlayerSettings.
+            See the [Linux installer, profiles and doctor](https://github.com/dAn0id/CS2-AdvancedAdmin#linux-x64-installer) before deployment.
 
             ### Downloads
 

@@ -12,19 +12,49 @@
 
 # CS2-AdvancedAdmin · Panorama Edition
 
-### Linux x64 preview installer
+### Linux x64 installer
 
 Stop the intended CS2 instance and its watchdog. Back up the server and database. Run this in an interactive SSH terminal as the server owner from the server root or its `game` directory.
 
 ```sh
-(setup=$(curl -fsSL --retry 3 https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/feature/panorama-edition/setup.sh) && sh -c "$setup")
+(setup=$(curl -fsSL --retry 3 https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/main/setup.sh) && sh -c "$setup")
 ```
 
-Choose **Recommended**, review the server path, downloads and changes, then type **INSTALL**. The installer preserves other Workshop IDs, sets `sv_hibernate_when_empty 0` for admin timers and checks for incompatible binaries. It leaves admin assignments unchanged. Start CS2, check `css_aa_status` in the server console and open `!admin` in game.
+Choose a shared MultiAddonManager profile and **Recommended**, review the server path, downloads and changes, then type **INSTALL**. The installer preserves other Workshop IDs, sets `sv_hibernate_when_empty 0` for admin timers and checks for incompatible binaries. It leaves admin assignments unchanged. Start CS2, check `css_aa_status` in the server console and open `!admin` in game.
 
-[Manual installation and migration guide (DE)](MANUAL.md) · [Server ZIP](https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/c02e8abfdb98306c0dc58fe46833cdb8be80e073/dist/CS2-AdvancedAdmin-preview.zip) · [Workshop item 3861642963](https://steamcommunity.com/sharedfiles/filedetails/?id=3861642963)
+[Manual installation and migration guide (DE)](MANUAL.md) · [Server ZIP](https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/3e6f3a947bab034d6d7bd8fd2f5784b89ebe21f4/dist/CS2-AdvancedAdmin-2.0.0.zip) · [Workshop item 3861642963](https://steamcommunity.com/sharedfiles/filedetails/?id=3861642963)
 
-This is the 2.0 preview. The full core replaces all menus. The standalone bot module keeps its host’s UI. Existing classic releases do not include Panorama.
+Panorama Edition 2.0.0 includes ServerBotManager 1.2.0. The full core replaces all menus. The standalone bot module keeps its host’s UI. Existing classic releases do not include Panorama.
+
+### MultiAddonManager profiles
+
+All profiles register item `3861642963` on the server and clients. They preserve other Workshop IDs. These settings affect **every addon on the instance**, including WCS2. Use the menu or pass `--profile production` or `--profile development` to setup.sh.
+
+| Setting | Preserve (default) | Production | Development |
+| --- | --- | --- | --- |
+| Extra addon / initial timeout (seconds) | unchanged | 15 / 60 | 15 / 60 |
+| Download on mount | unchanged | on | on |
+| Client cache | unchanged | 3600 seconds | off |
+| Suppress loop shutdown messages | unchanged | on | on |
+| Debug | unchanged | off | on |
+
+Download on mount requests the version Steam currently serves. It cannot force propagation or a map reload. Keep caching off when testing UI changes. Apply profile changes with CS2 stopped, then start the server.
+
+### Doctor after an update
+
+Run from the server root or game directory as the service user, after startup. For an automated check, run this from your manager's post-update hook once CS2 has loaded.
+
+```sh
+(setup=$(curl -fsSL --retry 3 https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/main/setup.sh) && sh -c "$setup" setup.sh doctor)
+```
+
+Local equivalent with explicit checks and paths:
+
+```sh
+python3 -I setup.py doctor --game /srv/cs2/game --profile production --console-log /path/to/current-console.log
+```
+
+Doctor is read-only. Exit 0 means the requested checks passed. A nonzero exit indicates a problem or insufficient evidence. It checks component files, CSS API version, configuration, Workshop files, process ID, cache and HUD status from recent CSS logs. Supplying the current console log adds mount and loader checks. Logs are bounded to 4 MiB per file. An idle HUD is expected before first use. Check `css_aa_status` in the console and open `!admin` on a real client to verify rendering.
 
 > **Advanced Server Configuration and Bot Management for Counter-Strike 2.**  
 > Based on [daffyyyy/CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin) and its official `CS2-SimpleAdminApi`, this repository provides both a complete ready-to-deploy `CS2-AdvancedAdmin` bundle and the standalone drop-in addon **`CS2-SimpleAdmin_ServerBotManager`**.
@@ -41,7 +71,7 @@ This is the 2.0 preview. The full core replaces all menus. The standalone bot mo
 
 ## ⚙️ Requirements
 
-- **CS2 Dedicated Server** (preview verified on Linux x86-64, Windows runtime untested)
+- **CS2 Dedicated Server** (verified on Linux x86-64, Windows runtime untested)
 - **[Metamod:Source](https://www.sourcemm.net/)**
 - **[CounterStrikeSharp](https://github.com/roflmuffin/CounterStrikeSharp)** (`>= 1.0.381`, .NET 10 runtime)
 - **Required CounterStrikeSharp Dependencies** (for `!admin` menus):
@@ -67,7 +97,7 @@ This is the 2.0 preview. The full core replaces all menus. The standalone bot mo
 
 ---
 
-## Installing the preview manually
+## Manual installation
 
 Use the [manual guide](MANUAL.md) for the plugin, MultiAddonManager and Workshop setup. Existing SimpleAdmin installations require a clean migration. The fork retains the original directory names and shared API for plugin compatibility.
 
@@ -134,7 +164,7 @@ Key options:
 
 ## Engine updates and upstream changes
 
-The preview uses CounterStrikeSharp’s HUD API. Direct signature queries, fixed native network offsets and raw player-name writes were removed. The [compatibility checks](test_setup.py) flag known patterns. Recheck Metamod registration, CounterStrikeSharp gamedata, both Workshop mounts and real client input after every CS2 update. The upstream sync guard applies when this workflow reaches the default branch. The current preview branch remains separate.
+Panorama uses CounterStrikeSharp’s HUD API. Direct signature queries, fixed native network offsets and raw player-name writes were removed. The [compatibility checks](test_setup.py) flag known patterns. Recheck Metamod registration, CounterStrikeSharp gamedata, both Workshop mounts and real client input after every CS2 update.
 
 ## 🛠️ Building from Source
 
