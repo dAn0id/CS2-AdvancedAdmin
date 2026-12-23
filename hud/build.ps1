@@ -12,4 +12,3 @@ foreach ($ext in 'svg','css','xml') {
         if ($LASTEXITCODE) { throw "Compile failed for $file" }
     }
 }
-

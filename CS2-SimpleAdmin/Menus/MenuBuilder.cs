@@ -7,12 +7,12 @@ namespace CS2_SimpleAdmin.Menus;
 public class MenuBuilder
 {
     internal Func<CCSPlayerController, bool> Allowed = _ => true;
-    internal bool Dashboard;
+    internal bool Dashboard, Category;
     internal string Section = "";
     internal bool Confirm;
     internal void LastIcon(string icon) => _options[^1].Icon = icon;
 
-    private static Func<CCSPlayerController,bool> TargetGuard(CCSPlayerController target)
+    private static Func<CCSPlayerController, bool> TargetGuard(CCSPlayerController target)
     {
         var steam = target.SteamID;
         var user = target.UserId;
@@ -207,6 +207,7 @@ public class MenuBuilder
         var menu = Helper.CreateMenu(localizedTitle, _backAction);
         menu.Allowed = Allowed;
         menu.Dashboard = Dashboard;
+        menu.Category = Category;
         menu.Section = Section;
 
         foreach (var option in _options)

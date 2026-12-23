@@ -13,7 +13,7 @@ internal sealed class PanoramaMenu(string title, Action<CCSPlayerController>? ba
 {
     internal Action<CCSPlayerController>? Back => back;
     internal Func<CCSPlayerController, bool> Allowed = _ => true;
-    internal bool IsVote, Dashboard;
+    internal bool IsVote, Dashboard, Category;
     internal string Section = "";
     internal readonly Dictionary<ChatMenuOption, string> Icons = [];
     internal readonly HashSet<ChatMenuOption> Confirm = [];
@@ -25,6 +25,7 @@ internal static class Panorama
     private const int Rows = PanoramaPage.Size;
     private static CCSCustomHudLayout? layout;
     private static readonly Dictionary<int, View> views = [];
+    private static readonly Dictionary<(int Slot, string Section), int> pages = [];
     private static readonly string[] Icons = ["players", "admin", "server", "server_advanced", "bots", "fun", "module"];
 
     private sealed class View(CCSPlayerController player, PanoramaMenu menu)
@@ -45,10 +46,16 @@ internal static class Panorama
     internal static void Install(BasePlugin plugin)
     {
         plugin.RegisterListener<Listeners.OnCustomHudClicked>(Click);
-        plugin.RegisterListener<Listeners.OnClientDisconnect>(slot => views.Remove(slot));
+        plugin.RegisterListener<Listeners.OnClientDisconnect>(Forget);
         plugin.RegisterListener<Listeners.OnMapEnd>(Reset);
         plugin.AddTimer(1f, Tick, TimerFlags.REPEAT);
         plugin.AddCommand("css_adminclose", "Release the Panorama cursor", (p, _) => { if (p != null) Close(p); });
+    }
+
+    private static void Forget(int slot)
+    {
+        views.Remove(slot);
+        foreach (var key in pages.Keys.Where(key => key.Slot == slot).ToArray()) pages.Remove(key);
     }
 
     internal static void Open(CCSPlayerController p, PanoramaMenu menu)
@@ -65,6 +72,7 @@ internal static class Panorama
                 layout.DispatchSpawn();
             }
             var v = views[p.Slot] = new(p, menu);
+            if (menu.Category) v.Page = Math.Clamp(pages.GetValueOrDefault((p.Slot, menu.Section)), 0, v.Pages - 1);
             Render(p, v);
             layout.SetHasClassForPlayer(p, "aaWindow", "shown", true);
             layout.SetInputCaptureEnabled(p, true);
@@ -102,6 +110,7 @@ internal static class Panorama
         foreach (var slot in views.Keys.ToArray())
             if (Utilities.GetPlayerFromSlot(slot) is { IsValid: true } p) Close(p);
         views.Clear();
+        pages.Clear();
         CS2_SimpleAdmin.VoteInProgress = false;
         CS2_SimpleAdmin.VoteAnswers.Clear();
         if (layout is { IsValid: true }) layout.Remove();
@@ -180,6 +189,7 @@ internal static class Panorama
     private static void Render(CCSPlayerController p, View v)
     {
         var m = v.Menu;
+        if (m.Category) pages[(p.Slot, m.Section)] = v.Page;
         void Set(string id, string value) => Text(p, v, id, value);
         void Flag(string id, string name, bool on) => layout!.SetHasClassForPlayer(p, id, name, on);
         Stats(p, v);
@@ -235,4 +245,3 @@ internal static class Panorama
         }
     }
 }
-

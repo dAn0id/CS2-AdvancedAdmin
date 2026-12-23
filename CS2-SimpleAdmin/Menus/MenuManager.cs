@@ -199,8 +199,12 @@ public class MenuManager
             }
         }
 
-        var categoryMenu = new MenuBuilder(localizedCategoryName) { Section = category.Id,
-            Allowed = p => _menuCategories.GetValueOrDefault(category.Id) == category && AdminManager.PlayerHasPermissions(p, category.Permission) };
+        var categoryMenu = new MenuBuilder(localizedCategoryName)
+        {
+            Section = category.Id,
+            Category = true,
+            Allowed = p => _menuCategories.GetValueOrDefault(category.Id) == category && AdminManager.PlayerHasPermissions(p, category.Permission)
+        };
         categoryMenu.WithBackAction(OpenMainMenu);
 
         foreach (var kvp in category.MenuFactories)
