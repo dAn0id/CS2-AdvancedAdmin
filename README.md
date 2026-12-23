@@ -10,7 +10,9 @@
   </a>
 </p>
 
-# CS2-AdvancedAdmin
+# CS2-AdvancedAdmin · Panorama Edition
+
+> **2.0 development branch.** Build from this branch and follow the [Panorama setup](hud/README.md) before connecting. The release downloads below refer to the classic edition until a Panorama release is published. Only the full core replaces the menu renderer. Installing the bot module alone retains the host plugin’s UI.
 
 > **Advanced Server Configuration and Bot Management for Counter-Strike 2.**  
 > Based on [daffyyyy/CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin) and its official `CS2-SimpleAdminApi`, this repository provides both a complete ready-to-deploy `CS2-AdvancedAdmin` bundle and the standalone drop-in addon **`CS2-SimpleAdmin_ServerBotManager`**.
@@ -29,9 +31,9 @@
 
 - **CS2 Dedicated Server** (Linux or Windows)
 - **[Metamod:Source](https://www.sourcemm.net/)**
-- **[CounterStrikeSharp](https://github.com/roflmuffin/CounterStrikeSharp)** (`>= 1.0.369`, .NET 10 runtime)
+- **[CounterStrikeSharp](https://github.com/roflmuffin/CounterStrikeSharp)** (`>= 1.0.381`, .NET 10 runtime)
 - **Required CounterStrikeSharp Dependencies** (for `!admin` menus):
-  - [MenuManagerCS2](https://github.com/NickFox007/MenuManagerCS2)
+  - [MultiAddonManager](https://github.com/Source2ZE/MultiAddonManager) and the compiled AdvancedAdmin Workshop addon
   - [PlayerSettingsCS2](https://github.com/NickFox007/PlayerSettingsCS2)
   - [AnyBaseLibCS2](https://github.com/NickFox007/AnyBaseLibCS2)
 - **Database:** MySQL (recommended) or SQLite (for CS2-SimpleAdmin)
@@ -43,7 +45,7 @@
 ## 📋 Prerequisites (Before Installation)
 
 1. **Install CounterStrikeSharp & menu dependencies:**
-   Make sure Metamod:Source, CounterStrikeSharp (`.NET 10`, `>= 1.0.369`), `AnyBaseLibCS2`, `PlayerSettingsCS2`, and `MenuManagerCS2` are installed and loading cleanly (`css_plugins list`).
+   Make sure Metamod:Source, CounterStrikeSharp (`.NET 10`, `>= 1.0.381`), `AnyBaseLibCS2`, `PlayerSettingsCS2`, and MultiAddonManager are installed and loading cleanly (`css_plugins list`).
 2. **Prepare database credentials (Full Installation):**
    Have your MySQL credentials ready (or use SQLite) for `CS2-SimpleAdmin.json`.
 3. **Prepare admin permissions (`@css/root`):**
@@ -80,7 +82,7 @@ Best for fresh servers or updating everything at once.
 ### Option B: Addon-Only Drop-in (`CS2-SimpleAdmin_ServerBotManager-v*.zip`)
 Best if you already have a running `CS2-SimpleAdmin` v1.9.x installation.
 
-1. Verify `addons/counterstrikesharp/shared/CS2-SimpleAdminApi/CS2-SimpleAdminApi.dll` exists and `CS2-SimpleAdmin` + `MenuManager` are loaded (`css_plugins list`).
+1. Verify `addons/counterstrikesharp/shared/CS2-SimpleAdminApi/CS2-SimpleAdminApi.dll` exists and `CS2-SimpleAdmin` is loaded (`css_plugins list`).
 2. Download **`CS2-SimpleAdmin_ServerBotManager-v<version>.zip`** from [GitHub Releases](https://github.com/dAn0id/CS2-AdvancedAdmin/releases).
 3. Extract directly into `game/csgo/` so the module is placed at:
    ```text

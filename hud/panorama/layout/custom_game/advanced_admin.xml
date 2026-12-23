@@ -1,0 +1,89 @@
+<root>
+  <styles><include src="s2r://panorama/styles/custom_game/advanced_admin.vcss_c" /></styles>
+  <Panel class="Screen" hittest="false">
+    <Panel id="aaWindow" class="Window" hittest="true">
+      <Panel class="Rail">
+        <Panel class="Terrain" />
+        <Label class="Brand" text="ADVANCED ADMIN" />
+        <Label class="Edition" text="PANORAMA   /   02" />
+        <Panel class="Divider" />
+        <Label class="Live" text="●  LIVE" />
+        <Label id="aaMap" class="Map" text="{s:text}" />
+        <Label id="aaHumans" class="Caption" text="{s:text}" />
+        <Label id="aaPlayers" class="Value" text="{s:text}" />
+        <Label class="Caption Right" text="BOTS" />
+        <Label id="aaBots" class="Value Right" text="{s:text}" />
+        <Label id="aaUser" class="User" text="{s:text}" />
+      </Panel>
+      <Label id="aaSection" class="Section" text="{s:text}" />
+      <Label id="aaTitle" class="Title" text="{s:text}" />
+      <Button id="aaClose" class="Close"><Label text="&#215;" hittest="false" /></Button>
+      <Panel id="aaBody" class="Body">
+        <Panel class="Grid">
+          <Button id="aaPick0" class="Card Slot0">
+            <Panel id="aaIcon0" class="Icon" hittest="false" />
+            <Label id="aaNumber0" class="Ordinal" text="{s:text}" hittest="false" />
+            <Label id="aaName0" class="Name" text="{s:text}" hittest="false" />
+            <Label id="aaMark0" class="Mark" text="{s:text}" hittest="false" />
+          </Button>
+          <Button id="aaPick1" class="Card Slot1">
+            <Panel id="aaIcon1" class="Icon" hittest="false" />
+            <Label id="aaNumber1" class="Ordinal" text="{s:text}" hittest="false" />
+            <Label id="aaName1" class="Name" text="{s:text}" hittest="false" />
+            <Label id="aaMark1" class="Mark" text="{s:text}" hittest="false" />
+          </Button>
+          <Button id="aaPick2" class="Card Slot2">
+            <Panel id="aaIcon2" class="Icon" hittest="false" />
+            <Label id="aaNumber2" class="Ordinal" text="{s:text}" hittest="false" />
+            <Label id="aaName2" class="Name" text="{s:text}" hittest="false" />
+            <Label id="aaMark2" class="Mark" text="{s:text}" hittest="false" />
+          </Button>
+          <Button id="aaPick3" class="Card Slot3">
+            <Panel id="aaIcon3" class="Icon" hittest="false" />
+            <Label id="aaNumber3" class="Ordinal" text="{s:text}" hittest="false" />
+            <Label id="aaName3" class="Name" text="{s:text}" hittest="false" />
+            <Label id="aaMark3" class="Mark" text="{s:text}" hittest="false" />
+          </Button>
+          <Button id="aaPick4" class="Card Slot4">
+            <Panel id="aaIcon4" class="Icon" hittest="false" />
+            <Label id="aaNumber4" class="Ordinal" text="{s:text}" hittest="false" />
+            <Label id="aaName4" class="Name" text="{s:text}" hittest="false" />
+            <Label id="aaMark4" class="Mark" text="{s:text}" hittest="false" />
+          </Button>
+          <Button id="aaPick5" class="Card Slot5">
+            <Panel id="aaIcon5" class="Icon" hittest="false" />
+            <Label id="aaNumber5" class="Ordinal" text="{s:text}" hittest="false" />
+            <Label id="aaName5" class="Name" text="{s:text}" hittest="false" />
+            <Label id="aaMark5" class="Mark" text="{s:text}" hittest="false" />
+          </Button>
+          <Button id="aaPick6" class="Card Slot6">
+            <Panel id="aaIcon6" class="Icon" hittest="false" />
+            <Label id="aaNumber6" class="Ordinal" text="{s:text}" hittest="false" />
+            <Label id="aaName6" class="Name" text="{s:text}" hittest="false" />
+            <Label id="aaMark6" class="Mark" text="{s:text}" hittest="false" />
+          </Button>
+          <Button id="aaPick7" class="Card Slot7">
+            <Panel id="aaIcon7" class="Icon" hittest="false" />
+            <Label id="aaNumber7" class="Ordinal" text="{s:text}" hittest="false" />
+            <Label id="aaName7" class="Name" text="{s:text}" hittest="false" />
+            <Label id="aaMark7" class="Mark" text="{s:text}" hittest="false" />
+          </Button>
+          <Label id="aaEmpty" class="Center" text="{s:text}" />
+        </Panel>
+        <Button id="aaBack" class="Nav"><Label id="aaBackText" text="{s:text}" hittest="false" /></Button>
+        <Button id="aaHome" class="Nav Home"><Label id="aaHomeText" text="{s:text}" hittest="false" /></Button>
+        <Panel id="aaPaging" class="Paging">
+          <Button id="aaPrev" class="Step"><Label text="&#8249;" hittest="false" /></Button>
+          <Label id="aaPage" class="Center" text="{s:text}" />
+          <Button id="aaNext" class="Step Next"><Label text="&#8250;" hittest="false" /></Button>
+        </Panel>
+      </Panel>
+      <Panel id="aaPrompt" class="Prompt">
+        <Label id="aaQuestion" class="Question" text="{s:text}" />
+        <Label id="aaDetail" class="Detail" text="{s:text}" />
+        <Button id="aaCancel" class="Nav"><Label id="aaNo" text="{s:text}" hittest="false" /></Button>
+        <Button id="aaAccept" class="Nav Accept"><Label id="aaYes" text="{s:text}" hittest="false" /></Button>
+      </Panel>
+    </Panel>
+  </Panel>
+</root>

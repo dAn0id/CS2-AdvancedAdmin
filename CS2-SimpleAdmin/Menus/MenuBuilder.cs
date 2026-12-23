@@ -1,10 +1,45 @@
 using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Modules.Admin;
 using CounterStrikeSharp.API.Core.Translations;
 using Microsoft.Extensions.Localization;
 
 namespace CS2_SimpleAdmin.Menus;
 public class MenuBuilder
 {
+    internal Func<CCSPlayerController, bool> Allowed = _ => true;
+    internal bool Dashboard;
+    internal string Section = "";
+    internal bool Confirm;
+    internal void LastIcon(string icon) => _options[^1].Icon = icon;
+
+    private static Func<CCSPlayerController,bool> TargetGuard(CCSPlayerController target)
+    {
+        var steam = target.SteamID;
+        var user = target.UserId;
+        return p => target.IsValid && target.SteamID == steam && target.UserId == user && p.CanTarget(target);
+    }
+
+    internal void AddTarget(CCSPlayerController target, string label, Action<CCSPlayerController> action)
+    {
+        var valid = TargetGuard(target);
+        AddOption(label, p => { if (valid(p)) action(p); });
+    }
+
+    internal void AddTargetMenu(CCSPlayerController target, string label, Func<MenuBuilder> factory)
+    {
+        var valid = TargetGuard(target);
+        AddOption(label, p =>
+        {
+            if (!valid(p)) return;
+            var child = factory();
+            var own = child.Allowed;
+            child.Allowed = who => valid(who) && own(who);
+            child.SetParent(this);
+            child.OpenMenu(p);
+        });
+        _options[^1].Submenu = true;
+    }
+
     private readonly string _title;
     private readonly CCSPlayerController? _player;
     private readonly IStringLocalizer? _localizer;
@@ -92,6 +127,7 @@ public class MenuBuilder
         _options.Add(new MenuOption
         {
             Name = name,
+            Submenu = true,
             Action = player =>
             {
                 var subMenu = subMenuFactory();
@@ -114,6 +150,7 @@ public class MenuBuilder
         _options.Add(new MenuOption
         {
             Name = name,
+            Submenu = true,
             Action = player =>
             {
                 var subMenu = subMenuFactory(player);
@@ -148,6 +185,10 @@ public class MenuBuilder
     /// </summary>
     private void SetParent(MenuBuilder parent)
     {
+        Section = parent.Section;
+        Confirm = parent.Confirm;
+        var own = Allowed;
+        Allowed = p => parent.Allowed(p) && own(p);
         _parentMenu = parent;
         _backAction = player => _parentMenu.OpenMenu(player);
     }
@@ -163,9 +204,10 @@ public class MenuBuilder
         // Get localized title
         var localizedTitle = GetLocalizedTitle();
 
-        // Use MenuManager dependency
         var menu = Helper.CreateMenu(localizedTitle, _backAction);
-        if (menu == null) return;
+        menu.Allowed = Allowed;
+        menu.Dashboard = Dashboard;
+        menu.Section = Section;
 
         foreach (var option in _options)
         {
@@ -182,10 +224,14 @@ public class MenuBuilder
             // Get localized option name
             var localizedName = GetLocalizedOptionName(option);
 
-            menu.AddMenuOption(localizedName, (menuPlayer, menuOption) =>
+            var item = menu.AddMenuOption(localizedName, (menuPlayer, menuOption) =>
             {
-                option.Action?.Invoke(menuPlayer);
+                if (string.IsNullOrEmpty(option.Permission) ||
+                    CounterStrikeSharp.API.Modules.Admin.AdminManager.PlayerHasPermissions(menuPlayer, option.Permission))
+                    option.Action?.Invoke(menuPlayer);
             }, option.Disabled);
+            if (option.Icon != null) menu.Icons[item] = option.Icon;
+            if (!option.Submenu && Confirm) menu.Confirm.Add(item);
         }
 
         menu.Open(player);
@@ -229,6 +275,8 @@ public class MenuBuilder
 /// </summary>
 public class MenuOption
 {
+    internal bool Submenu;
+    internal string? Icon;
     public string Name { get; set; } = string.Empty;
     public Action<CCSPlayerController>? Action { get; set; }
     public bool Disabled { get; set; }

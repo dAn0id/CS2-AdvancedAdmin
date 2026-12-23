@@ -14,15 +14,15 @@ using MySqlConnector;
 
 namespace CS2_SimpleAdmin;
 
-[MinimumApiVersion(369)]
+[MinimumApiVersion(381)]
 public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdminConfig>
 {
     internal static CS2_SimpleAdmin Instance { get; private set; } = new();
 
     public override string ModuleName => "CS2-SimpleAdmin" + (Helper.IsDebugBuild ? " (DEBUG)" : " (RELEASE)");
-    public override string ModuleDescription => "Simple admin plugin for Counter-Strike 2 :)";
+    public override string ModuleDescription => "AdvancedAdmin - Panorama Edition";
     public override string ModuleAuthor => "daffyy";
-    public override string ModuleVersion => "1.9.1";
+    public override string ModuleVersion => "2.0.0";
     
     public override void Load(bool hotReload)
     {
@@ -71,16 +71,7 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
 
     public override void OnAllPluginsLoaded(bool hotReload)
     {
-        try
-        {
-            MenuApi = MenuCapability.Get();
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError("Unable to load required plugins ... \n{exception}", ex.Message);
-            Unload(false);
-        }
-
+        Panorama.Install(this);
         RegisterEvents();
         AddTimer(0.5f, RegisterCommands.InitializeCommands);
         // Admins are reloaded by ServerManager once ServerId is known (or on its failure paths).
@@ -253,6 +244,7 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
 
     public override void Unload(bool hotReload)
     {
+        Panorama.Reset();
         CacheManager?.Dispose();
         CacheManager = null;
         PlayersTimer?.Kill();

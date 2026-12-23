@@ -313,7 +313,12 @@ public class CS2_SimpleAdminApi : ICS2_SimpleAdminApi
 
     public object CreateMenuWithBack(string title, string categoryId, CCSPlayerController player)
     {
-        var builder = new MenuBuilder(title);
+        var builder = new MenuBuilder(title)
+        {
+            Section = categoryId,
+            Allowed = p => Menus.MenuManager.Instance.GetMenuCategories().TryGetValue(categoryId, out var current)
+                && CounterStrikeSharp.API.Modules.Admin.AdminManager.PlayerHasPermissions(p, current.Permission)
+        };
         builder.WithBackAction(p =>
         {
             if (Menus.MenuManager.Instance.GetMenuCategories().TryGetValue(categoryId, out var category))
@@ -354,7 +359,10 @@ public class CS2_SimpleAdminApi : ICS2_SimpleAdminApi
             }
         }
 
-        return CreateMenuWithBack(title, context.CategoryId, player);
+        var menu = (MenuBuilder)CreateMenuWithBack(title, context.CategoryId, player);
+        var allowed = menu.Allowed;
+        menu.Allowed = p => allowed(p) && category != null && category.CanUse(p, context.MenuId);
+        return menu;
     }
 
     public List<CCSPlayerController> GetValidPlayers()

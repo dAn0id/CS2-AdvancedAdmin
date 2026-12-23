@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../CS2-SimpleAdmin/PanoramaPage.cs" />
+    <None Include="../../hud/panorama/layout/custom_game/advanced_admin.xml" Link="layout.xml" CopyToOutputDirectory="Always" />
+  </ItemGroup>
+</Project>

@@ -11,6 +11,9 @@ namespace CS2_SimpleAdmin.Menus;
 
 public abstract class BasicMenu
 {
+        private static string PlayerLabel(CCSPlayerController player) =>
+            $"{player.PlayerName}  ·  {player.Team}  ·  {player.Ping} ms";
+
         /// <summary>
         /// Initializes all menus in the system by registering them with the MenuManager.
         /// Register with translation keys instead of static names - translation happens per-player.
@@ -59,8 +62,8 @@ public abstract class BasicMenu
             foreach (var player in players)
             {
                 var capturedPlayer = player; // Capture to local variable to avoid closure issue
-                var playerName = capturedPlayer.PlayerName.Length > 26 ? capturedPlayer.PlayerName[..26] : capturedPlayer.PlayerName;
-                slapMenu.AddSubMenu(playerName, () => CreateSlapDamageMenu(admin, capturedPlayer));
+                var playerName = PlayerLabel(player);
+                slapMenu.AddTargetMenu(capturedPlayer, playerName, () => CreateSlapDamageMenu(admin, capturedPlayer));
             }
 
             return slapMenu.WithBackButton();
@@ -115,8 +118,8 @@ public abstract class BasicMenu
             foreach (var player in players)
             {
                 var capturedPlayer = player; // Capture to local variable to avoid closure issue
-                var playerName = capturedPlayer.PlayerName.Length > 26 ? capturedPlayer.PlayerName[..26] : capturedPlayer.PlayerName;
-                slayMenu.AddOption(playerName, _ =>
+                var playerName = PlayerLabel(player);
+                slayMenu.AddTarget(capturedPlayer, playerName, _ =>
                 {
                     if (capturedPlayer.IsValid)
                     {
@@ -143,8 +146,8 @@ public abstract class BasicMenu
 
             foreach (var player in players)
             {
-                var playerName = player.PlayerName.Length > 26 ? player.PlayerName[..26] : player.PlayerName;
-                historyMenu.AddOption(playerName, _ =>
+                var playerName = PlayerLabel(player);
+                historyMenu.AddTarget(player, playerName, _ =>
                 {
                     var steamId = player.SteamID;
                     var name = player.PlayerName;
@@ -165,11 +168,11 @@ public abstract class BasicMenu
                                 return;
                             }
 
-                            var list = new MenuBuilder("sa_history", admin, localizer);
+                            var list = new MenuBuilder("sa_history", admin, localizer) { Allowed = historyMenu.Allowed };
                             foreach (var row in rows)
                             {
                                 var active = (string)row.status == "ACTIVE";
-                                var label = $"[{(active ? $"{ChatColors.LightRed}X" : $"{ChatColors.Lime}✔️")}{ChatColors.Default}] {(string)row.type} {(string)row.reason}";
+                                var label = $"{(active ? "●" : "○")} {(string)row.type}   {(string)row.reason}";
                                 list.AddOption(label.Length > 40 ? label[..40] : label,
                                     _ => CS2_SimpleAdmin.Instance.PrintHistory(admin.PrintToConsole, name, steamId, [row]));
                             }
@@ -199,8 +202,8 @@ public abstract class BasicMenu
             foreach (var player in players)
             {
                 var capturedPlayer = player; // Capture to local variable to avoid closure issue
-                var playerName = capturedPlayer.PlayerName.Length > 26 ? capturedPlayer.PlayerName[..26] : capturedPlayer.PlayerName;
-                kickMenu.AddSubMenu(playerName, () => CreateReasonMenu(admin, capturedPlayer, "Kick", PenaltyType.Kick,
+                var playerName = PlayerLabel(player);
+                kickMenu.AddTargetMenu(capturedPlayer, playerName, () => CreateReasonMenu(admin, capturedPlayer, "Kick", PenaltyType.Kick,
                     (_, _, reason) =>
                     {
                         if (capturedPlayer.IsValid)
@@ -228,8 +231,8 @@ public abstract class BasicMenu
             foreach (var player in players)
             {
                 var capturedPlayer = player; // Capture to local variable to avoid closure issue
-                var playerName = capturedPlayer.PlayerName.Length > 26 ? capturedPlayer.PlayerName[..26] : capturedPlayer.PlayerName;
-                warnMenu.AddSubMenu(playerName, () => CreateDurationMenu(admin, capturedPlayer, "Warn",
+                var playerName = PlayerLabel(player);
+                warnMenu.AddTargetMenu(capturedPlayer, playerName, () => CreateDurationMenu(admin, capturedPlayer, "Warn",
                     (_, _, duration) => CreateReasonMenu(admin, capturedPlayer, "Warn", PenaltyType.Warn,
                         (_, _, reason) =>
                         {
@@ -258,8 +261,8 @@ public abstract class BasicMenu
             foreach (var player in players)
             {
                 var capturedPlayer = player; // Capture to local variable to avoid closure issue
-                var playerName = capturedPlayer.PlayerName.Length > 26 ? capturedPlayer.PlayerName[..26] : capturedPlayer.PlayerName;
-                banMenu.AddSubMenu(playerName, () => CreateDurationMenu(admin, capturedPlayer, "Ban",
+                var playerName = PlayerLabel(player);
+                banMenu.AddTargetMenu(capturedPlayer, playerName, () => CreateDurationMenu(admin, capturedPlayer, "Ban",
                     (_, _, duration) => CreateReasonMenu(admin, capturedPlayer, "Ban", PenaltyType.Ban,
                         (_, _, reason) =>
                         {
@@ -288,8 +291,8 @@ public abstract class BasicMenu
             foreach (var player in players)
             {
                 var capturedPlayer = player; // Capture to local variable to avoid closure issue
-                var playerName = capturedPlayer.PlayerName.Length > 26 ? capturedPlayer.PlayerName[..26] : capturedPlayer.PlayerName;
-                gagMenu.AddSubMenu(playerName, () => CreateDurationMenu(admin, capturedPlayer, "Gag",
+                var playerName = PlayerLabel(player);
+                gagMenu.AddTargetMenu(capturedPlayer, playerName, () => CreateDurationMenu(admin, capturedPlayer, "Gag",
                     (_, _, duration) => CreateReasonMenu(admin, capturedPlayer, "Gag", PenaltyType.Gag,
                         (_, _, reason) =>
                         {
@@ -318,8 +321,8 @@ public abstract class BasicMenu
             foreach (var player in players)
             {
                 var capturedPlayer = player; // Capture to local variable to avoid closure issue
-                var playerName = capturedPlayer.PlayerName.Length > 26 ? capturedPlayer.PlayerName[..26] : capturedPlayer.PlayerName;
-                muteMenu.AddSubMenu(playerName, () => CreateDurationMenu(admin, capturedPlayer, "Mute",
+                var playerName = PlayerLabel(player);
+                muteMenu.AddTargetMenu(capturedPlayer, playerName, () => CreateDurationMenu(admin, capturedPlayer, "Mute",
                     (_, _, duration) => CreateReasonMenu(admin, capturedPlayer, "Mute", PenaltyType.Mute,
                         (_, _, reason) =>
                         {
@@ -348,8 +351,8 @@ public abstract class BasicMenu
             foreach (var player in players)
             {
                 var capturedPlayer = player; // Capture to local variable to avoid closure issue
-                var playerName = capturedPlayer.PlayerName.Length > 26 ? capturedPlayer.PlayerName[..26] : capturedPlayer.PlayerName;
-                silenceMenu.AddSubMenu(playerName, () => CreateDurationMenu(admin, capturedPlayer, "Silence",
+                var playerName = PlayerLabel(player);
+                silenceMenu.AddTargetMenu(capturedPlayer, playerName, () => CreateDurationMenu(admin, capturedPlayer, "Silence",
                     (_, _, duration) => CreateReasonMenu(admin, capturedPlayer, "Silence", PenaltyType.Silence,
                         (_, _, reason) =>
                         {
@@ -378,8 +381,8 @@ public abstract class BasicMenu
             foreach (var player in players)
             {
                 var capturedPlayer = player; // Capture to local variable to avoid closure issue
-                var playerName = capturedPlayer.PlayerName.Length > 26 ? capturedPlayer.PlayerName[..26] : capturedPlayer.PlayerName;
-                teamMenu.AddSubMenu(playerName, () => CreateTeamSelectionMenu(admin, capturedPlayer));
+                var playerName = PlayerLabel(player);
+                teamMenu.AddTargetMenu(capturedPlayer, playerName, () => CreateTeamSelectionMenu(admin, capturedPlayer));
             }
 
             return teamMenu.WithBackButton();
@@ -555,8 +558,8 @@ public abstract class BasicMenu
             foreach (var player in players)
             {
                 var capturedPlayer = player; // Capture to local variable to avoid closure issue
-                var playerName = capturedPlayer.PlayerName.Length > 26 ? capturedPlayer.PlayerName[..26] : capturedPlayer.PlayerName;
-                addAdminMenu.AddSubMenu(playerName, () => CreateAdminFlagsMenu(admin, capturedPlayer));
+                var playerName = PlayerLabel(player);
+                addAdminMenu.AddTargetMenu(capturedPlayer, playerName, () => CreateAdminFlagsMenu(admin, capturedPlayer));
             }
 
             return addAdminMenu.WithBackButton();
@@ -614,8 +617,8 @@ public abstract class BasicMenu
             foreach (var player in adminPlayers)
             {
                 var capturedPlayer = player; // Capture to local variable to avoid closure issue
-                var playerName = capturedPlayer.PlayerName.Length > 26 ? capturedPlayer.PlayerName[..26] : capturedPlayer.PlayerName;
-                removeAdminMenu.AddOption(playerName, _ =>
+                var playerName = PlayerLabel(player);
+                removeAdminMenu.AddTarget(capturedPlayer, playerName, _ =>
                 {
                     if (capturedPlayer.IsValid)
                     {

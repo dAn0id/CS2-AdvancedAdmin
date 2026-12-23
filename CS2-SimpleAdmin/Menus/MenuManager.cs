@@ -140,7 +140,7 @@ public class MenuManager
     public MenuBuilder CreateMainMenu(CCSPlayerController player)
     {
         var localizer = CS2_SimpleAdmin._localizer;
-        var mainMenu = new MenuBuilder("sa_title", player, localizer);
+        var mainMenu = new MenuBuilder("sa_title", player, localizer) { Dashboard = true, Allowed = p => AdminManager.PlayerHasPermissions(p, "@css/generic") };
 
         foreach (var category in _menuCategories.Values)
         {
@@ -168,6 +168,7 @@ public class MenuManager
             // Pass player to CreateCategoryMenu
             mainMenu.AddSubMenu(localizedCategoryName, () => CreateCategoryMenu(category, player),
                 permission: category.Permission);
+            mainMenu.LastIcon(category.Id);
         }
 
         return mainMenu;
@@ -198,50 +199,18 @@ public class MenuManager
             }
         }
 
-        var categoryMenu = new MenuBuilder(localizedCategoryName);
+        var categoryMenu = new MenuBuilder(localizedCategoryName) { Section = category.Id,
+            Allowed = p => _menuCategories.GetValueOrDefault(category.Id) == category && AdminManager.PlayerHasPermissions(p, category.Permission) };
+        categoryMenu.WithBackAction(OpenMainMenu);
 
         foreach (var kvp in category.MenuFactories)
         {
             var menuId = kvp.Key;
             var menuFactory = kvp.Value;
             var menuName = category.MenuNames.TryGetValue(menuId, out var name) ? name : menuId;
-            var permission = category.MenuPermissions.TryGetValue(menuId, out var perm) ? perm : null;
-            var commandName = category.MenuCommandNames.TryGetValue(menuId, out var cmd) ? cmd : null;
-
-            // Check permissions with command override support
-            var steamId = new SteamID(player.SteamID);
-
-            // If commandName is provided, check for permission overrides
-            if (!string.IsNullOrEmpty(commandName))
-            {
-                bool hasPermission;
-
-                // Check if command has overridden permissions
-                if (AdminManager.CommandIsOverriden(commandName))
-                {
-                    var overriddenPermission = AdminManager.GetPermissionOverrides(commandName);
-                    hasPermission = AdminManager.PlayerHasPermissions(steamId, overriddenPermission);
-                }
-                else if (!string.IsNullOrEmpty(permission))
-                {
-                    // Use default permission if no override exists
-                    hasPermission = AdminManager.PlayerHasPermissions(steamId, permission);
-                }
-                else
-                {
-                    // No permission required
-                    hasPermission = true;
-                }
-
-                if (!hasPermission)
-                    continue;
-            }
-            // Fallback to standard permission check if no commandName provided
-            else if (!string.IsNullOrEmpty(permission))
-            {
-                if (!AdminManager.PlayerHasPermissions(steamId, permission))
-                    continue;
-            }
+            bool CanSelect(CCSPlayerController p) =>
+                category.MenuFactories.GetValueOrDefault(menuId) == menuFactory && category.CanUse(p, menuId);
+            if (!CanSelect(player)) continue;
 
             // Get localized menu name for this player
             // If menu has its own localizer, use it; otherwise use category or main plugin localizer
@@ -266,7 +235,16 @@ public class MenuManager
             }
 
             // Call the actual factory with player parameter
-            categoryMenu.AddSubMenu(localizedMenuName, () => menuFactory(player), permission: permission);
+            categoryMenu.AddOption(localizedMenuName, p =>
+            {
+                if (!CanSelect(p)) return;
+                var child = menuFactory(p);
+                var own = child.Allowed;
+                child.Allowed = who => categoryMenu.Allowed(who) && CanSelect(who) && own(who);
+                child.Section = category.Id;
+                child.Confirm = menuId is "ban" or "kick" or "slay" or "remove" or "changemap" or "restart" or "srv_restart";
+                child.WithBackAction(who => CreateCategoryMenu(category, who).OpenMenu(who)).OpenMenu(p);
+            });
         }
 
         return categoryMenu.WithBackButton();
@@ -321,6 +299,16 @@ public class MenuManager
 /// </summary>
 public class MenuCategory
 {
+    internal bool CanUse(CCSPlayerController player, string id)
+    {
+        if (!MenuFactories.ContainsKey(id)) return false;
+        var command = MenuCommandNames.GetValueOrDefault(id);
+        if (!string.IsNullOrEmpty(command) && AdminManager.CommandIsOverriden(command))
+            return AdminManager.PlayerHasPermissions(new SteamID(player.SteamID), AdminManager.GetPermissionOverrides(command));
+        var permission = MenuPermissions.GetValueOrDefault(id);
+        return string.IsNullOrEmpty(permission) || AdminManager.PlayerHasPermissions(player, permission);
+    }
+
     public string Id { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string Permission { get; set; } = "@css/generic";

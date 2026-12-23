@@ -17,7 +17,6 @@ using System.Reflection;
 using System.Text.Json;
 using CounterStrikeSharp.API.ValveConstants.Protobuf;
 using CS2_SimpleAdmin.Models;
-using MenuManager;
 using System.Diagnostics.CodeAnalysis;
 
 namespace CS2_SimpleAdmin;
@@ -716,12 +715,14 @@ public partial class CS2_SimpleAdmin
         if (_localizer == null || caller == null) return;
 
         var disconnectedMenu = Helper.CreateMenu(_localizer["sa_menu_disconnected_title"]);
+        disconnectedMenu.Allowed = p => AdminManager.PlayerHasPermissions(p, "@css/kick");
 
         DisconnectedPlayers.ForEach(player =>
         {
             disconnectedMenu?.AddMenuOption(player.Name, (_, _) =>
             {
                 var disconnectedMenuAction = Helper.CreateMenu(_localizer["sa_menu_disconnected_action_title"]);
+                disconnectedMenuAction.Allowed = p => AdminManager.PlayerHasPermissions(p, "@css/kick");
                 disconnectedMenuAction?.AddMenuOption(_localizer["sa_ban"], (_, _) =>
                 {
                     DurationMenu.OpenMenu(caller, _localizer["sa_ban"], player, (_, _, duration) =>
@@ -744,7 +745,7 @@ public partial class CS2_SimpleAdmin
                                 Helper.ShowAdminActivity(activityMessageKey, caller.PlayerName, false ,adminActivityArgs);
                             }
                             
-                            MenuApi?.CloseMenu(caller);
+                            Panorama.Close(caller);
                         }));
                 });
                 disconnectedMenuAction?.AddMenuOption(_localizer["sa_mute"], (_, _) =>
@@ -769,7 +770,7 @@ public partial class CS2_SimpleAdmin
                                 Helper.ShowAdminActivity(activityMessageKey, caller.PlayerName, false, adminActivityArgs);
                             }
                             
-                            MenuApi?.CloseMenu(caller);
+                            Panorama.Close(caller);
                         }));
                 });
                 disconnectedMenuAction?.AddMenuOption(_localizer["sa_gag"], (_, _) =>
@@ -794,7 +795,7 @@ public partial class CS2_SimpleAdmin
                                 Helper.ShowAdminActivity(activityMessageKey, caller.PlayerName, false, adminActivityArgs);
                             }
                             
-                            MenuApi?.CloseMenu(caller);
+                            Panorama.Close(caller);
                         }));
                 });
                 disconnectedMenuAction?.AddMenuOption(_localizer["sa_silence"], (_, _) =>
@@ -819,7 +820,7 @@ public partial class CS2_SimpleAdmin
                                 Helper.ShowAdminActivity(activityMessageKey, caller.PlayerName, false, adminActivityArgs);
                             }
                             
-                            MenuApi?.CloseMenu(caller);
+                            Panorama.Close(caller);
                         }));
                 });
 
@@ -1341,7 +1342,7 @@ public partial class CS2_SimpleAdmin
     [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
     public void OnPluginManagerCommand(CCSPlayerController? caller, CommandInfo commandInfo)
     {
-        if (MenuApi == null || caller == null)
+        if (caller == null)
             return;
         
         var pluginManager = Helper.GetPluginManager();
@@ -1359,6 +1360,7 @@ public partial class CS2_SimpleAdmin
         }
 
         var pluginsMenu = Helper.CreateMenu(Localizer["sa_menu_pluginsmanager_title"]);
+        pluginsMenu.Allowed = p => AdminManager.PlayerHasPermissions(p, "@css/root");
         
         foreach (var plugin in plugins)
         {
@@ -1375,10 +1377,6 @@ public partial class CS2_SimpleAdmin
             if (nestedPlugin == null) continue;
             
             var status = state?.ToUpper() != "UNLOADED" ? "ON" : "OFF";
-            var allowedMenuTypes = new[] { "chat", "console" };
-
-            if (!allowedMenuTypes.Contains(Config.MenuConfigs.MenuType) && MenuApi.GetMenuType(caller) >= MenuType.CenterMenu)
-                status = state?.ToUpper() != "UNLOADED" ? "<font color='lime'>ON</font>" : "<font color='red'>OFF</font>";
             var nestedType = nestedPlugin.GetType();
             var moduleName = nestedType.GetProperty("ModuleName")?.GetValue(nestedPlugin)?.ToString() ?? "Unknown";
             var moduleVersion = nestedType.GetProperty("ModuleVersion")?.GetValue(nestedPlugin)?.ToString();

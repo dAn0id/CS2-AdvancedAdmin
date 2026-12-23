@@ -162,7 +162,7 @@ public static class ManagePlayersMenu
                 if (player is { IsValid: true })
                     Ban(admin, player, duration, reason);
 
-                CS2_SimpleAdmin.MenuApi?.CloseMenu(admin);
+                Panorama.Close(admin);
             });
     }
 

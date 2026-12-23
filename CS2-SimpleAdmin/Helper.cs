@@ -23,7 +23,6 @@ using System.Text.RegularExpressions;
 using CounterStrikeSharp.API.Core.Plugin.Host;
 using CounterStrikeSharp.API.Modules.Entities.Constants;
 using CS2_SimpleAdmin.Managers;
-using MenuManager;
 using ZLinq;
 
 namespace CS2_SimpleAdmin;
@@ -912,36 +911,7 @@ internal static class Helper
     }
 
     #pragma warning disable CS8604
-    public static IMenu? CreateMenu(string title, Action<CCSPlayerController>? backAction = null, Action<CCSPlayerController>? resetAction = null)
-    {
-        if (CS2_SimpleAdmin.MenuApi == null)
-        {
-            return null;
-        }
-
-        var menuType = CS2_SimpleAdmin.Instance.Config.MenuConfigs.MenuType.ToLower();
-        var menu = menuType switch
-        {
-            _ when menuType.Equals("selectable", StringComparison.CurrentCultureIgnoreCase) =>
-                CS2_SimpleAdmin.MenuApi.GetMenu(title, backAction, resetAction),
-
-            _ when menuType.Equals("dynamic", StringComparison.CurrentCultureIgnoreCase) =>
-                CS2_SimpleAdmin.MenuApi.GetMenuForcetype(title, MenuType.ButtonMenu, backAction, resetAction),
-
-            _ when menuType.Equals("center", StringComparison.CurrentCultureIgnoreCase) =>
-                CS2_SimpleAdmin.MenuApi.GetMenuForcetype(title, MenuType.CenterMenu, backAction, resetAction),
-
-            _ when menuType.Equals("chat", StringComparison.CurrentCultureIgnoreCase) =>
-                CS2_SimpleAdmin.MenuApi.GetMenuForcetype(title, MenuType.ChatMenu, backAction, resetAction),
-
-            _ when menuType.Equals("console", StringComparison.CurrentCultureIgnoreCase) =>
-                CS2_SimpleAdmin.MenuApi.GetMenuForcetype(title, MenuType.ConsoleMenu, backAction, resetAction),
-
-            _ => CS2_SimpleAdmin.MenuApi.GetMenu(title, backAction, resetAction)
-        };
-
-        return menu;
-    }
+    internal static PanoramaMenu CreateMenu(string title, Action<CCSPlayerController>? backAction = null) => new(title, backAction);
     #pragma warning restore CS8604
 
     internal static IPluginManager? GetPluginManager()

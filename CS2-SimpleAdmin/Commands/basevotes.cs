@@ -18,7 +18,7 @@ public partial class CS2_SimpleAdmin
     [CommandHelper(minArgs: 2, usage: "<question> [... options ...]", whoCanExecute: CommandUsage.CLIENT_AND_SERVER)]
     public void OnVoteCommand(CCSPlayerController? caller, CommandInfo command)
     {
-        if (command.ArgCount < 2 || _localizer == null)
+        if (VoteInProgress || command.ArgCount < 3 || _localizer == null)
             return;
 
         Helper.LogCommand(caller, command);
@@ -39,10 +39,8 @@ public partial class CS2_SimpleAdmin
             {
                 using (new WithTemporaryCulture(player.GetLanguage()))
                 {
-                    IMenu? voteMenu = Helper.CreateMenu(_localizer["sa_admin_vote_menu_title", question]);
-                    if (voteMenu == null)
-                        return;
-                    //ChatMenu voteMenu = new(_localizer!["sa_admin_vote_menu_title", question]);
+                    var voteMenu = Helper.CreateMenu(_localizer["sa_admin_vote_menu_title", question]);
+                    voteMenu.IsVote = true;
 
                     for (var i = 2; i <= answersCount - 1; i++)
                     {
@@ -60,7 +58,6 @@ public partial class CS2_SimpleAdmin
 
                     voteMenu.Open(player);
 
-                    //MenuManager.OpenChatMenu(player, voteMenu);
                 }
             }
 
@@ -90,6 +87,7 @@ public partial class CS2_SimpleAdmin
                                 value);
                     }
                 }
+                Panorama.EndVotes();
                 VoteAnswers.Clear();
                 VoteInProgress = false;
             }, CounterStrikeSharp.API.Modules.Timers.TimerFlags.STOP_ON_MAPCHANGE);
