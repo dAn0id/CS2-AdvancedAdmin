@@ -12,7 +12,19 @@
 
 # CS2-AdvancedAdmin · Panorama Edition
 
-> **2.0 development branch.** Build from this branch and follow the [Panorama setup](hud/README.md) before connecting. The release downloads below refer to the classic edition until a Panorama release is published. Only the full core replaces the menu renderer. Installing the bot module alone retains the host plugin’s UI.
+### Linux x64 preview installer
+
+Stop the intended CS2 instance and its watchdog. Back up the server and database. Run this in an interactive SSH terminal as the server owner from the server root or its `game` directory.
+
+```sh
+(setup=$(curl -fsSL --retry 3 https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/feature/panorama-edition/setup.sh) && sh -c "$setup")
+```
+
+Choose **Recommended**, review the server path, downloads and changes, then type **INSTALL**. The installer preserves other Workshop IDs, sets `sv_hibernate_when_empty 0` for admin timers and checks for incompatible binaries. It leaves admin assignments unchanged. Start CS2, check `css_aa_status` in the server console and open `!admin` in game.
+
+[Manual installation and migration guide (DE)](MANUAL.md) · [Server ZIP](https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/e004b37f15bd2fec5dce966ce84580b2f30761f1/dist/CS2-AdvancedAdmin-preview.zip) · [Workshop item 3861642963](https://steamcommunity.com/sharedfiles/filedetails/?id=3861642963)
+
+This is the 2.0 preview. The full core replaces all menus. The standalone bot module keeps its host’s UI. Existing classic releases do not include Panorama.
 
 > **Advanced Server Configuration and Bot Management for Counter-Strike 2.**  
 > Based on [daffyyyy/CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin) and its official `CS2-SimpleAdminApi`, this repository provides both a complete ready-to-deploy `CS2-AdvancedAdmin` bundle and the standalone drop-in addon **`CS2-SimpleAdmin_ServerBotManager`**.
@@ -22,21 +34,21 @@
 - ⚙️ **Live Server Configuration:** Adjust gameplay CVars on the fly without editing configs or restarting the server — `mp_restartgame`, Warmup & Match Pause, `mp_friendlyfire`, Alltalk, `mp_freezetime`, `mp_buytime`, `mp_buy_anywhere`, `mp_limitteams`, `mp_autoteambalance`, `mp_roundtime` (auto-synced with `_defuse` & `_hostage`), `mp_maxrounds`, `mp_timelimit`, `mp_startmoney` (auto-raising `mp_maxmoney`), `sv_infinite_ammo`, Respawn on Death, `sv_gravity`, `sv_airaccelerate`, Auto-Bunnyhop, and `sv_cheats`.
 - 🤖 **Full Bot Management:** Fill the server up to a target total player count (`bot_quota_mode fill`), deactivate bots in one click (resetting `bot_quota_mode normal`, `bot_quota 0`, and kicking all bots), add random or team-based (`CT`/`T`) bots, kick random/named/all bots, kill all or individual bots, toggle `bot_join_after_player` & `bot_stop` (freeze), adjust `bot_difficulty` & `bot_chatter`, and set bot weapon restrictions (`all`, `knives`, `pistols`, `snipers`).
 - 🎛️ **Menu + Chat & Console Control:** Every action is available both through the in-game `!admin` menu (showing live CVar values and active presets) and via `!` / `/` chat or `css_` console commands.
-- 🧩 **Drop-in Modular Architecture:** Extends `CS2-SimpleAdmin` via the official API without modifying core files — keeping upstream updates clean and conflict-free.
+- 🧩 **Module support** — The Panorama core retains the SimpleAdmin API. ServerBotManager registers its own categories and actions through that API.
 - 🌍 **Per-Player Localization & Full Customization:** Automatic English/German localization based on each player's `css_lang`, plus fully configurable permissions (default `@css/root`), command aliases, and menu presets.
 
 ---
 
 ## ⚙️ Requirements
 
-- **CS2 Dedicated Server** (Linux or Windows)
+- **CS2 Dedicated Server** (preview verified on Linux x86-64, Windows runtime untested)
 - **[Metamod:Source](https://www.sourcemm.net/)**
 - **[CounterStrikeSharp](https://github.com/roflmuffin/CounterStrikeSharp)** (`>= 1.0.381`, .NET 10 runtime)
 - **Required CounterStrikeSharp Dependencies** (for `!admin` menus):
   - [MultiAddonManager](https://github.com/Source2ZE/MultiAddonManager) and the compiled AdvancedAdmin Workshop addon
   - [PlayerSettingsCS2](https://github.com/NickFox007/PlayerSettingsCS2)
   - [AnyBaseLibCS2](https://github.com/NickFox007/AnyBaseLibCS2)
-- **Database:** MySQL (recommended) or SQLite (for CS2-SimpleAdmin)
+- **Database:** SQLite by default or MySQL with an explicit server identity for wildcard bindings
 
 > **If installing Addon-Only:** You additionally need an existing working **[CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin)** installation (v1.9.x / .NET 10) including `addons/counterstrikesharp/shared/CS2-SimpleAdminApi/CS2-SimpleAdminApi.dll`.
 
@@ -55,50 +67,9 @@
 
 ---
 
-## 🚀 Setup & Installation
+## Installing the preview manually
 
-Download the desired archive from **[GitHub Releases](https://github.com/dAn0id/CS2-AdvancedAdmin/releases)**:
-
-### Option A: Full Deployment (`CS2-AdvancedAdmin-*.zip`)
-Best for fresh servers or updating everything at once.
-
-1. Download **`CS2-AdvancedAdmin-<version>.zip`** from [GitHub Releases](https://github.com/dAn0id/CS2-AdvancedAdmin/releases).
-2. Extract directly into your server's `game/csgo/` directory. Resulting layout:
-   ```text
-   game/csgo/addons/counterstrikesharp/
-   ├── plugins/
-   │   ├── CS2-SimpleAdmin/
-   │   ├── CS2-SimpleAdmin_ServerBotManager/
-   │   ├── CS2-SimpleAdmin_FunCommands/       (optional — delete if not needed)
-   │   └── CS2-SimpleAdmin_StealthModule/     (optional — delete if not needed)
-   └── shared/
-       └── CS2-SimpleAdminApi/
-   ```
-3. Start the server once to generate default configs, then configure:
-   - Core plugin: `addons/counterstrikesharp/configs/plugins/CS2-SimpleAdmin/CS2-SimpleAdmin.json`
-   - Server & Bot Manager: `addons/counterstrikesharp/configs/plugins/CS2-SimpleAdmin_ServerBotManager/CS2-SimpleAdmin_ServerBotManager.json`
-4. Restart the server and verify with `css_plugins list` and `!admin` in-game.
-
-### Option B: Addon-Only Drop-in (`CS2-SimpleAdmin_ServerBotManager-v*.zip`)
-Best if you already have a running `CS2-SimpleAdmin` v1.9.x installation.
-
-1. Verify `addons/counterstrikesharp/shared/CS2-SimpleAdminApi/CS2-SimpleAdminApi.dll` exists and `CS2-SimpleAdmin` is loaded (`css_plugins list`).
-2. Download **`CS2-SimpleAdmin_ServerBotManager-v<version>.zip`** from [GitHub Releases](https://github.com/dAn0id/CS2-AdvancedAdmin/releases).
-3. Extract directly into `game/csgo/` so the module is placed at:
-   ```text
-   game/csgo/addons/counterstrikesharp/plugins/CS2-SimpleAdmin_ServerBotManager/
-   ├── CS2-SimpleAdmin_ServerBotManager.dll
-   ├── CS2-SimpleAdmin_ServerBotManager.deps.json
-   └── lang/
-       ├── de.json
-       └── en.json
-   ```
-4. Restart the server or hot-load via RCON / console:
-   ```text
-   css_plugins load CS2-SimpleAdmin_ServerBotManager
-   ```
-
----
+Use the [manual guide](MANUAL.md) for the plugin, MultiAddonManager and Workshop setup. Existing SimpleAdmin installations require a clean migration. The fork retains the original directory names and shared API for plugin compatibility.
 
 ## 🔧 Configuration (`CS2-SimpleAdmin_ServerBotManager.json`)
 
@@ -161,19 +132,9 @@ Key options:
 
 ---
 
-## 🔄 Syncing Upstream Updates (`daffyyyy/CS2-SimpleAdmin`)
+## Engine updates and upstream changes
 
-Because `CS2-SimpleAdmin_ServerBotManager` lives in its own isolated module directory (`Modules/CS2-SimpleAdmin_ServerBotManager/`), core updates from `daffyyyy/CS2-SimpleAdmin` can be merged cleanly without touching module code.
-
-- **Automated Sync (GitHub Actions):** `.github/workflows/sync-upstream.yml` checks `daffyyyy/CS2-SimpleAdmin` daily at `04:00 UTC` (and can also be triggered manually via **Actions → Sync Upstream → Run workflow**). Clean upstream updates are automatically merged into `main` and immediately trigger a new `CS2-AdvancedAdmin` release via `.github/workflows/build.yml`. If a merge conflict or workflow file change occurs, an Issue is opened automatically with manual merge instructions.
-- **Manual Sync:**
-  ```bash
-  git fetch upstream
-  git merge upstream/main
-  git push origin main
-  ```
-
----
+The preview uses CounterStrikeSharp’s HUD API. Direct signature queries, fixed native network offsets and raw player-name writes were removed. The [compatibility checks](test_setup.py) flag known patterns. Recheck Metamod registration, CounterStrikeSharp gamedata, both Workshop mounts and real client input after every CS2 update. The upstream sync guard applies when this workflow reaches the default branch. The current preview branch remains separate.
 
 ## 🛠️ Building from Source
 
