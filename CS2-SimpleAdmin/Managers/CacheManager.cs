@@ -76,7 +76,7 @@ internal class CacheManager: IDisposable
             {
                 // Optimization: Load IP history and build cache in single pass
                 var ipHistory = await connection.QueryAsync<IpHistoryRow>(
-                    "SELECT steamid, name, address, used_at FROM sa_players_ips ORDER BY steamid, address, used_at DESC");
+                    "SELECT steamid, name, address, used_at FROM sa_players_ips ORDER BY steamid, used_at DESC");
 
                 var unknownName = CS2_SimpleAdmin._localizer?["sa_unknown"] ?? "Unknown";
                 var currentSteamId = 0UL;
@@ -96,12 +96,12 @@ internal class CacheManager: IDisposable
                     currentSteamId = (ulong)record.Steamid;
 
                     // Only keep the latest timestamp for each IP
-                    if (!latestIpTimestamps.TryGetValue(record.Address, out var existingTimestamp) ||
+                    if (!latestIpTimestamps.TryGetValue(record.Ipv4, out var existingTimestamp) ||
                         record.Used_at > existingTimestamp)
                     {
-                        latestIpTimestamps[record.Address] = record.Used_at;
+                        latestIpTimestamps[record.Ipv4] = record.Used_at;
                         currentIpSet.Add(new IpRecord(
-                            record.Address,
+                            record.Ipv4,
                             record.Used_at,
                             string.IsNullOrEmpty(record.Name) ? unknownName : record.Name
                         ));
@@ -122,6 +122,7 @@ internal class CacheManager: IDisposable
             
             _lastUpdateTime = Time.ActualDateTime().AddSeconds(-1);
             _isInitialized = true;
+            CS2_SimpleAdmin._logger?.LogInformation("Admin cache initialized with {Count} IP history groups", _playerIpsCache.Count);
         }
         catch (Exception e)
         {
@@ -293,7 +294,7 @@ internal class CacheManager: IDisposable
                 {
                     var ipSet = new HashSet<IpRecord>(
                         group
-                            .GroupBy(x => x.Address)
+                            .GroupBy(x => x.Ipv4)
                             .Select(g =>
                             {
                                 var latest = g.MaxBy(x => x.Used_at)!; // group is never empty

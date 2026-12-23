@@ -70,8 +70,18 @@
           </Button>
           <Label id="aaEmpty" class="Center" text="{s:text}" />
         </Panel>
-        <Button id="aaBack" class="Nav"><Label id="aaBackText" text="{s:text}" hittest="false" /></Button>
-        <Button id="aaHome" class="Nav Home"><Label id="aaHomeText" text="{s:text}" hittest="false" /></Button>
+        <Button id="aaBack" class="Nav">
+          <Panel class="NavContent" hittest="false">
+            <Panel class="NavIcon BackIcon" hittest="false" />
+            <Label id="aaBackText" text="{s:text}" hittest="false" />
+          </Panel>
+        </Button>
+        <Button id="aaHome" class="Nav Home">
+          <Panel class="NavContent" hittest="false">
+            <Panel class="NavIcon HomeIcon" hittest="false" />
+            <Label id="aaHomeText" text="{s:text}" hittest="false" />
+          </Panel>
+        </Button>
         <Panel id="aaPaging" class="Paging">
           <Button id="aaPrev" class="Step"><Label text="&#8249;" hittest="false" /></Button>
           <Label id="aaPage" class="Center" text="{s:text}" />

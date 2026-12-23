@@ -40,7 +40,11 @@
 .Card.active .Mark { color: #61dfbd; }
 .Icon { margin-left: 17px; vertical-align: center; width: 32px; height: 32px; background-size: contain; background-repeat: no-repeat; }
 .Nav { vertical-align: bottom; width: 145px; }
-.Nav Label { font-size: 19px; }
+.NavContent { horizontal-align: center; vertical-align: center; flow-children: right; }
+.NavIcon { width: 21px; height: 21px; margin-right: 9px; vertical-align: center; background-size: contain; background-repeat: no-repeat; }
+.BackIcon { background-image: url("s2r://panorama/images/custom_game/advanced_admin/back.vsvg"); }
+.HomeIcon { background-image: url("s2r://panorama/images/custom_game/advanced_admin/home.vsvg"); }
+.Nav Label { font-size: 19px; max-width: 103px; text-overflow: shrink; }
 .Nav:hover, .Step:hover { background-color: #425266; }
 .Home { margin-left: 156px; }
 .Paging { width: 188px; height: 44px; horizontal-align: right; vertical-align: bottom; }

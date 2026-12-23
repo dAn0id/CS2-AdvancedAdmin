@@ -336,7 +336,7 @@ internal class PlayerManager
             {
                 SteamID = steamId64,
                 playerName,
-                IPAddress = ipUint
+                IPAddress = (long)ipUint
             });
         }
         catch (Exception ex)

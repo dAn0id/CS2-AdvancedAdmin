@@ -52,6 +52,7 @@ jobs:
           sh -n setup.sh
           python3 test_setup.py
           dotnet run --project tests/Panorama -c Release
+          dotnet run --project tests/IpHistory -c Release
 
       - name: Read versions
         id: get_versions

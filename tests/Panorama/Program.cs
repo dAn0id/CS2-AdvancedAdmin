@@ -11,6 +11,14 @@ void Check(bool valid, string message)
 foreach (var id in "aaWindow aaBody aaPrompt aaPaging aaClose aaBack aaHome aaNext aaPrev aaAccept aaCancel aaMap aaPlayers aaUser aaBots aaHumans aaTitle aaSection aaBackText aaHomeText aaPage aaEmpty aaQuestion aaDetail aaYes aaNo".Split(' '))
     Check(panels.ContainsKey(id), id);
 
+foreach (var name in new[] { "Back", "Home" })
+{
+    var button = panels["aa" + name];
+    Check(button.Descendants().Any(x => (string?)x.Attribute("class") == $"NavIcon {name}Icon"), name);
+    Check(button.Descendants().All(x => (string?)x.Attribute("hittest") == "false"), $"Clickable {name}");
+    Check(panels[$"aa{name}Text"].Ancestors().Contains(button), $"Label {name}");
+}
+
 for (int i = 0; i < PanoramaPage.Size; i++)
 {
     var button = panels[$"aaPick{i}"];

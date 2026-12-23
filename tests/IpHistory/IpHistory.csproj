@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.79" />
+    <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
+    <Compile Include="../../CS2-SimpleAdmin/Models/IpHistoryRow.cs" />
+    <Compile Include="../../CS2-SimpleAdmin/Database/SqliteIpHistory.cs" />
+  </ItemGroup>
+</Project>
