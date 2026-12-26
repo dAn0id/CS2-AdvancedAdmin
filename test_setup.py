@@ -9,6 +9,29 @@ import setup
 
 
 class CompatibilityTests(unittest.TestCase):
+    def test_panorama_polygon_assets(self):
+        import re
+        import xml.etree.ElementTree as ET
+        hud = Path(__file__).resolve().parent / "hud/panorama"
+        css = (hud / "styles/custom_game/advanced_admin.css").read_text(encoding="utf-8")
+        folder = hud / "images/custom_game/advanced_admin"
+        files = {f.stem for f in folder.glob("*.svg")}
+        self.assertEqual(files, set(re.findall(r"advanced_admin/(\w+)\.vsvg", css)))
+        self.assertTrue({"players", "admin", "server", "server_advanced", "bots", "fun",
+                         "home", "back", "module", "terrain"} <= files)
+        for name in sorted(files):
+            with self.subTest(asset=name):
+                root = ET.parse(folder / (name + ".svg")).getroot()
+                self.assertGreater(len(root), 0)
+                for path in root:
+                    self.assertEqual(path.tag, "{http://www.w3.org/2000/svg}path")
+                    data = path.attrib["d"]
+                    self.assertRegex(data, r"^M[-0-9. MLZ]+$")
+                    self.assertIn("L", data)
+                    if name != "terrain":
+                        self.assertTrue(data.endswith("Z"))
+                        self.assertEqual(path.get("fill"), "#ffa45e")
+
     def test_no_direct_engine_bindings(self):
         import re
         root = Path(__file__).resolve().parent
