@@ -45,8 +45,8 @@ if ! find_python; then
     find_python || fail "Python is still unavailable or too old. Install Python 3.9+ and retry."
 fi
 printf '  Using %s as %s\n' "$("$py" -I --version)" "$(id -un)"
-wizard=$(curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 --max-time 60 https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/d6c99308fdc45877e47b17263e9ad26d96920f80/setup.py) || fail "Wizard download failed."
+wizard=$(curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 --max-time 60 https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/660b8afc7877530ed7ce5593e600309a21994437/setup.py) || fail "Wizard download failed."
 [ -n "$wizard" ] || fail "Empty wizard download."
 actual=$(printf '%s\n' "$wizard" | sha256sum)
-[ "${actual%% *}" = "dbf0827b7b3e2552964fc16ab7796e8def5a3d784c7a1c1fed6f7190a7e5055b" ] || fail "Installer checksum mismatch."
+[ "${actual%% *}" = "c00a4e35908344817cbd82c616b47fa5b446dde27fc32fab351d4e45b665f7ce" ] || fail "Installer checksum mismatch."
 exec "$py" -I -c "$wizard" "$@"
