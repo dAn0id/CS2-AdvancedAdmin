@@ -57,9 +57,9 @@ PACKAGES = {
     "PlayerSettings 0.9.4": (
         GH + "NickFox007/PlayerSettingsCS2/releases/download/0.9.4/PlayerSettings.zip",
         "6d6645f728dbe07ca37264ab55f228ab4dcb3740cba02c52fbb27ef15faed0ac", ""),
-    "CS2-AdvancedAdmin 2.0.0": (
-        "https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/3e6f3a947bab034d6d7bd8fd2f5784b89ebe21f4/dist/CS2-AdvancedAdmin-2.0.0.zip",
-        "7b8fda9dba55048ac49a230b9daed2d95b995a8b4ec4c9ed93e8ac819c12278c", ""),
+    "CS2-AdvancedAdmin 2.1.0": (
+        "https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/2b72a511c7ad0045855c065fbfa5a765a451eb5e/dist/CS2-AdvancedAdmin-2.1.0.zip",
+        "095b90e9a8901746eba6526017476aa93db0755d51d191639d8579943905f3e4", ""),
 }
 OPTIONS = list(PACKAGES) + ["Register Metamod in gameinfo.gi", "Mount Panorama / " + ITEM, "Keep timers active on empty servers"]
 
@@ -687,7 +687,12 @@ PREVIEW = {
 
 def preview_file(root, rel):
     digest = PREVIEW.get(rel.as_posix())
-    return digest and hashlib.sha256(safe(root, rel).read_bytes()).hexdigest() == digest
+    if not digest:
+        return False
+    allowed = {digest}
+    if rel.as_posix() == CSS + "plugins/CS2-SimpleAdmin/CS2-SimpleAdmin.dll":
+        allowed.add("99d90eb3e52919a8def5c2b678d3a5f22c1ff633775dd12988b68bbfd10008e6")  # 2.0.0
+    return hashlib.sha256(safe(root, rel).read_bytes()).hexdigest() in allowed
 
 
 def prepare(root, stage, name, states):
@@ -720,7 +725,7 @@ def prepare(root, stage, name, states):
                     if not (candidate / rel).exists():
                         conflicts.append(rel)
         if name == OPTIONS[5] and conflicts and not missing and all(preview_file(root, rel) for rel in conflicts):
-            print("Recognized Panorama preview. Backing up and upgrading verified binaries on confirmation.")
+            print("Recognized earlier Panorama build. Backing up and upgrading verified binaries on confirmation.")
             shutil.copytree(candidate, stage, dirs_exist_ok=True, copy_function=os.link)
             return "stage"
         if conflicts and name != OPTIONS[0]:

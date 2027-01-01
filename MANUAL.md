@@ -1,4 +1,4 @@
-# CS2-AdvancedAdmin · Panorama Edition 2.0.0
+# CS2-AdvancedAdmin · Panorama Edition 2.1.0
 
 ## Installation über SSH
 
@@ -24,7 +24,7 @@ Alle relativen Pfade beginnen unter `game/csgo/`. Entpacke die Pakete zuerst in 
 1. Installiere [Metamod:Source 2.0](https://mms.alliedmods.net/mmsdrop/2.0/mmsource-2.0.0-git1494-linux.tar.gz). Füge in `gameinfo.gi` unter `SearchPaths` unmittelbar vor `Game csgo` einmalig die Zeile `Game csgo/addons/metamod` ein.
 2. Installiere [CounterStrikeSharp mit .NET 10](https://github.com/roflmuffin/CounterStrikeSharp/releases/tag/v1.0.381) ab Version 1.0.381. Wähle das Linux-Paket mit Runtime.
 3. Installiere [MultiAddonManager](https://github.com/Source2ZE/MultiAddonManager/releases/tag/v1.7.5) passend zur Steam-Runtime sowie [AnyBaseLib 0.9.4](https://github.com/NickFox007/AnyBaseLibCS2/releases/download/0.9.4/AnyBaseLib.zip) und [PlayerSettings 0.9.4](https://github.com/NickFox007/PlayerSettingsCS2/releases/download/0.9.4/PlayerSettings.zip). Bestehende kompatible Komponenten kannst du weiterverwenden.
-4. Lade das [Serverpaket](https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/3e6f3a947bab034d6d7bd8fd2f5784b89ebe21f4/dist/CS2-AdvancedAdmin-2.0.0.zip) herunter. Der SHA-256-Wert ist `7b8fda9dba55048ac49a230b9daed2d95b995a8b4ec4c9ed93e8ac819c12278c`. Übernimm den Ordner `addons`. Unter `addons/counterstrikesharp/plugins` liegen Kern, ServerBotManager, FunCommands und StealthModule. Die API liegt in `shared/CS2-SimpleAdminApi`. Der Fork behält die Verzeichnisnamen von SimpleAdmin für bestehende Module bei.
+4. Lade das [Serverpaket](https://raw.githubusercontent.com/dAn0id/CS2-AdvancedAdmin/2b72a511c7ad0045855c065fbfa5a765a451eb5e/dist/CS2-AdvancedAdmin-2.1.0.zip) herunter. Der SHA-256-Wert ist `095b90e9a8901746eba6526017476aa93db0755d51d191639d8579943905f3e4`. Übernimm den Ordner `addons`. Unter `addons/counterstrikesharp/plugins` liegen Kern, ServerBotManager, FunCommands und StealthModule. Die API liegt in `shared/CS2-SimpleAdminApi`. Der Fork behält die Verzeichnisnamen von SimpleAdmin für bestehende Module bei.
 5. Setze in `cfg/server.cfg` einmalig `sv_hibernate_when_empty 0`. Damit laufen die Timer für die Initialisierung auf leeren Servern. Die CPU-Last im Leerlauf kann steigen.
 6. Ergänze in `cfg/multiaddonmanager/multiaddonmanager.cfg` die ID des [Workshop-Items CS2-AdvancedAdmin](https://steamcommunity.com/sharedfiles/filedetails/?id=3861642963) in der vorhandenen Zeile `mm_extra_addons`. Entferne diese ID aus `mm_client_extra_addons`. Behalte alle anderen IDs bei.
 
@@ -84,3 +84,23 @@ Führe im laufenden Betrieb als Serverbesitzer im Verzeichnis `game` folgenden B
 ```
 
 Für eine automatische Prüfung nach dem Serverstart kann ein Update-Hook `python3 -I setup.py doctor --game /pfad/game --profile development --console-log /pfad/aktuell.log` aufrufen. Das Profil und das aktuelle Konsolenlog sind optional. Nur mit Konsolenlog prüft doctor auch das Einbinden des Workshop-Items und bekannte Ladefehler. Der Befehl liest die letzten 4 MiB je Logdatei und ändert keine Serverdateien. Exitcode 0 meldet erfolgreiche Prüfungen. Bei fehlenden Nachweisen oder Fehlern ist der Exitcode ungleich 0. Der letzte HUD-Zustand bleibt bis zum ersten Aufruf üblicherweise `idle`. Prüfe die Darstellung zusätzlich im Spiel.
+
+## Mapverwaltung
+
+Unter `!admin → Manage Server → Change Map` erscheinen lokale Maps nach Spielmodus und Workshop-Maps in einer eigenen Gruppe. Die aktuelle Map steht markiert oben und ist gesperrt. Der Server prüft beim Laden und alle 60 Sekunden die lokalen VPKs in `game/csgo/maps` und die installierten Workshop-Pakete unter `steamapps/workshop/content/730`. Öffne das Menü erneut, um Änderungen zu sehen. Reine HUD-Addons und erkannte Test- oder Hintergrundmaps werden übersprungen.
+
+In `CS2-SimpleAdmin.json` steuert `MapDiscovery` die Auswahl.
+
+- `auto` (Standard) ergänzt leere Listen automatisch. Eine befüllte Liste ersetzt die Erkennung für ihre Quelle.
+- `merge` kombiniert installierte Maps mit beiden Listen. Eigene Namen für Workshop-IDs haben Vorrang.
+- `manual` zeigt ausschließlich konfigurierte Einträge.
+
+Beispiel für eine feste Auswahl mit einer lokalen Map und einer Workshop-ID (Platzhalter durch die eigene ID ersetzen).
+
+```json
+{
+  "MapDiscovery": "manual",
+  "DefaultMaps": ["de_dust2"],
+  "WorkshopMaps": {"My map": 1234567890}
+}
+```
