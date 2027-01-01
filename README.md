@@ -8,6 +8,8 @@ Moderate players, change match settings and manage bots from a single in-game me
 
 [Manage Players](https://github.com/dAn0id/CS2-AdvancedAdmin/wiki/Players) · [Advanced Server](https://github.com/dAn0id/CS2-AdvancedAdmin/wiki/Server) · [Bot Management](https://github.com/dAn0id/CS2-AdvancedAdmin/wiki/Bots) · [Fun Commands](https://github.com/dAn0id/CS2-AdvancedAdmin/wiki/Players#fun-commands) · [All screenshots](docs/screenshots)
 
+**Manage Server → Change Map** groups installed maps by mode and lists Workshop maps separately. [Configure discovery](MANUAL.md#mapverwaltung).
+
 ## Linux x64 installer
 
 Use the **full bundle** for Panorama. The standalone ServerBotManager keeps the host plugin’s menus. Already running SimpleAdmin? Read the [migration guide](https://github.com/dAn0id/CS2-AdvancedAdmin/wiki/Installation#migrating-from-simpleadmin) first.

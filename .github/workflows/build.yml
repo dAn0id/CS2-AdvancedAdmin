@@ -151,6 +151,8 @@ jobs:
             Panorama requires MultiAddonManager, Workshop item 3861642963, AnyBaseLib and PlayerSettings.
             See the [Linux installer, profiles and doctor](https://github.com/dAn0id/CS2-AdvancedAdmin#linux-x64-installer) before deployment.
 
+            Change Map now groups local maps by mode, detects installed Workshop maps and marks the current map. Existing lists take precedence by default. See [MapDiscovery](https://github.com/dAn0id/CS2-AdvancedAdmin/blob/main/MANUAL.md#mapverwaltung). No Workshop update is required.
+
             ### Downloads
 
             1. **Full Bundle (`CS2-AdvancedAdmin-${{ needs.build.outputs.core_version }}.zip`)** — Complete deployment

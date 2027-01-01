@@ -10,6 +10,7 @@ public class MenuBuilder
     internal bool Dashboard, Category;
     internal string Section = "";
     internal bool Confirm;
+    internal void LastActive() => _options[^1].Active = true;
     internal void LastIcon(string icon) => _options[^1].Icon = icon;
 
     private static Func<CCSPlayerController, bool> TargetGuard(CCSPlayerController target)
@@ -231,6 +232,7 @@ public class MenuBuilder
                     CounterStrikeSharp.API.Modules.Admin.AdminManager.PlayerHasPermissions(menuPlayer, option.Permission))
                     option.Action?.Invoke(menuPlayer);
             }, option.Disabled);
+            if (option.Active) menu.Active.Add(item);
             if (option.Icon != null) menu.Icons[item] = option.Icon;
             if (!option.Submenu && Confirm) menu.Confirm.Add(item);
         }
@@ -276,7 +278,7 @@ public class MenuBuilder
 /// </summary>
 public class MenuOption
 {
-    internal bool Submenu;
+    internal bool Submenu, Active;
     internal string? Icon;
     public string Name { get; set; } = string.Empty;
     public Action<CCSPlayerController>? Action { get; set; }

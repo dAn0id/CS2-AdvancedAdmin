@@ -280,6 +280,9 @@ public class CS2_SimpleAdminConfig : BasePluginConfig
     [JsonPropertyName("Discord")]
     public Discord Discord { get; set; } = new();
 
+    [JsonPropertyName("MapDiscovery")]
+    public string MapDiscovery { get; set; } = "auto";
+
     [JsonPropertyName("DefaultMaps")]
     public List<string> DefaultMaps { get; set; } = new();
 

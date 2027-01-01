@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../CS2-SimpleAdmin/Menus/MapCatalog.cs" />
     <Compile Include="../../CS2-SimpleAdmin/PanoramaPage.cs" />
     <None Include="../../hud/panorama/layout/custom_game/advanced_admin.xml" Link="layout.xml" CopyToOutputDirectory="Always" />
   </ItemGroup>

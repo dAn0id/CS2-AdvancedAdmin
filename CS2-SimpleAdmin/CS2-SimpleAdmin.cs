@@ -21,8 +21,28 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
     public override string ModuleName => "CS2-SimpleAdmin" + (Helper.IsDebugBuild ? " (DEBUG)" : " (RELEASE)");
     public override string ModuleDescription => "AdvancedAdmin - Panorama Edition";
     public override string ModuleAuthor => "daffyy";
-    public override string ModuleVersion => "2.0.0";
+    public override string ModuleVersion => "2.1.0";
     
+    // CSS 1.0.381 appends providers and Get() resolves the oldest one, even after
+    // a hot reload. Replace only callbacks registered by our own assembly.
+    private void Publish<T>(PluginCapability<T> capability, Func<T> provider, bool hotReload)
+    {
+        if (hotReload)
+        {
+            var field = typeof(PluginCapability<T>).GetField("Providers",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            if (field?.GetValue(null) is Dictionary<string, List<Func<T>>> providers &&
+                providers.TryGetValue(capability.Name, out var callbacks))
+            {
+                var assembly = typeof(CS2_SimpleAdmin).Assembly.GetName().Name;
+                callbacks.RemoveAll(f => f.Method.Module.Assembly.GetName().Name == assembly);
+            }
+        }
+        Capabilities.RegisterPluginCapability(capability, provider);
+        if (hotReload && !Equals(capability.Get(), provider()))
+            Logger.LogWarning("A previous provider is still active for {Capability}", capability.Name);
+    }
+
     public override void Load(bool hotReload)
     {
         Instance = this;
@@ -56,11 +76,11 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
             
         }
 
-        Capabilities.RegisterPluginCapability(
+        Publish(
             new PluginCapability<Func<CCSPlayerController, System.Globalization.CultureInfo>>("advancedadmin:menu-language"),
-            () => MenuText.Language);
+            () => MenuText.Language, hotReload);
         SimpleAdminApi = new Api.CS2_SimpleAdminApi();
-        Capabilities.RegisterPluginCapability(ICS2_SimpleAdminApi.PluginCapability, () => SimpleAdminApi);
+        Publish(ICS2_SimpleAdminApi.PluginCapability, () => SimpleAdminApi, hotReload);
 
         PlayersTimer?.Kill();
         PlayersTimer = null;
@@ -73,6 +93,7 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
     public override void OnAllPluginsLoaded(bool hotReload)
     {
         Panorama.Install(this);
+        Menus.MapMenu.Install(this);
         RegisterEvents();
         AddTimer(0.5f, RegisterCommands.InitializeCommands);
         // Admins are reloaded by ServerManager once ServerId is known (or on its failure paths).

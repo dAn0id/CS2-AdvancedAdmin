@@ -16,6 +16,7 @@ internal sealed class PanoramaMenu(string title, Action<CCSPlayerController>? ba
     internal bool IsVote, Dashboard, Category;
     internal string Section = "";
     internal readonly Dictionary<ChatMenuOption, string> Icons = [];
+    internal readonly HashSet<ChatMenuOption> Active = [];
     internal readonly HashSet<ChatMenuOption> Confirm = [];
     public override void Open(CCSPlayerController player) => Panorama.Open(player, this);
 }
@@ -250,10 +251,10 @@ internal static class Panorama
             if (index >= m.MenuOptions.Count) continue;
             var item = m.MenuOptions[index];
             bool active = m.Section is "bots" or "server_advanced" && item.Text.EndsWith(" *", StringComparison.Ordinal);
-            Flag(row, "active", active);
-            Flag(row, "blocked", item.Disabled);
+            Flag(row, "active", active || m.Active.Contains(item));
+            Flag(row, "blocked", item.Disabled && !m.Active.Contains(item));
             Set($"aaName{i}", active ? item.Text[..^2] : item.Text);
-            Set($"aaMark{i}", active ? "✓" : "›");
+            Set($"aaMark{i}", active || m.Active.Contains(item) ? "✓" : "›");
             Set($"aaNumber{i}", m.Dashboard ? "" : (index + 1).ToString("D2"));
             string icon = m.Icons.GetValueOrDefault(item) ?? "module";
             if (!Icons.Contains(icon)) icon = "module";

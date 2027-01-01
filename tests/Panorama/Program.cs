@@ -43,3 +43,4 @@ foreach (string? invalid in new[] {null, "", "aaPick", "aaPick8", "aaPick00", "a
     Check(PanoramaPage.Index(invalid, 0, 40) == -1, "Invalid button");
 Check(PanoramaPage.Index("aaPick0", -1, 8) == -1, "Negative page");
 Console.WriteLine("Layout, paging and input checks passed.");
+MapTests.Run();

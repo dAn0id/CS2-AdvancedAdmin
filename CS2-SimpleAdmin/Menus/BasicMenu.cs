@@ -462,33 +462,7 @@ public abstract class BasicMenu
         /// </summary>
         /// <param name="admin">The admin player opening the menu.</param>
         /// <returns>A MenuBuilder instance for the change map menu.</returns>
-        private static MenuBuilder CreateChangeMapMenu(CCSPlayerController admin)
-        {
-            var localizer = CS2_SimpleAdmin._localizer;
-            var mapMenu = new MenuBuilder("sa_changemap", admin, localizer);
-
-            // Add default maps
-            var maps = CS2_SimpleAdmin.Instance.Config.DefaultMaps;
-            foreach (var map in maps)
-            {
-                mapMenu.AddOption(map, _ =>
-                {
-                    CS2_SimpleAdmin.Instance.ChangeMap(admin, map);
-                });
-            }
-
-            // Add workshop maps
-            var wsMaps = CS2_SimpleAdmin.Instance.Config.WorkshopMaps;
-            foreach (var wsMap in wsMaps)
-            {
-                mapMenu.AddOption($"{wsMap.Key} (WS)", _ =>
-                {
-                    CS2_SimpleAdmin.Instance.ChangeWorkshopMap(admin, wsMap.Value?.ToString() ?? wsMap.Key);
-                });
-            }
-
-            return mapMenu.WithBackButton();
-        }
+        private static MenuBuilder CreateChangeMapMenu(CCSPlayerController admin) => MapMenu.Create(admin);
 
         /// <summary>
         /// Creates menu for restarting the current game/round.
